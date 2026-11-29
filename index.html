@@ -435,6 +435,26 @@ footer.sources .ds{padding:8px 0;border-bottom:1px solid var(--line)}
 .grp{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;margin:8px 0}
 .cardout textarea{font-family:var(--f-num);font-size:12px}
 #overlay{pointer-events:none}
+.unitpop{position:absolute;z-index:6;width:min(320px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 10px 6px}
+.unitpop.docked{left:8px!important;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));top:auto!important;width:auto;max-height:55%}
+.pophead{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.pophead b{font-size:15px}
+.popx{flex:none;font-size:22px;line-height:1}
+.popwho{margin:6px 0 2px}
+.popwho button{min-height:36px}
+.poprows .prow{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.poprows .prow:last-child{border-bottom:0}
+.picon{display:inline-flex;color:var(--ink)}
+.pname{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.popodds{font:500 18px var(--f-num);min-width:52px;text-align:right}
+.popodds.word{font:700 12px var(--f-text)}
+.popfact{font-size:12px;text-align:right;max-width:150px}
+.popmarks{display:inline-flex;gap:2px;align-items:center;color:var(--accent-text)}
+.gmark{font-size:14px;color:var(--ok)}
+.pophint{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.popfoot{display:flex;justify-content:flex-end;margin-top:2px}
+@media (max-width:520px){.poprows .prow{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"i n o" "i c m"}.poprows .picon{grid-area:i}.poprows .pname{grid-area:n}.poprows .ya{grid-area:c;justify-self:start}.poprows .popmarks{grid-area:m}.poprows .popodds,.poprows .popfact{grid-area:o}}
+footer.sources{padding-bottom:max(48px,calc(env(safe-area-inset-bottom,0px) + 24px))}
 .gplate rect,.gplate circle{fill:var(--ya-tag-bg);stroke:var(--ya-tag);stroke-width:1;opacity:.95} .gplate use{color:var(--ya-tag)} .gplate .gtxt{font:700 10px var(--f-num);fill:var(--ya-tag)} .gplate .gbow{color:var(--accent-text)}
 .aicon{display:inline-flex;align-items:flex-end;color:var(--ink);gap:0}
 .aicon.plate{background:var(--ya-tag-bg);border:1px solid var(--ya-tag);border-radius:5px;padding:1px}
@@ -663,6 +683,8 @@ html:not(.rfh-ready) #app{visibility:hidden}
       </div>
       <div class="pickhint" id="pickHint" hidden><span>Tap the map where you hunt from.</span><button type="button" class="btn sm" id="pickCancel">Cancel</button></div>
       <div class="maptip" id="mapTip" hidden></div>
+      <div class="unitpop" id="unitPop" role="dialog" aria-label="Unit details" hidden></div>
+      <div class="vh" id="mapLive" aria-live="polite"></div>
       <div class="empty" id="mapError" hidden style="position:absolute;inset:16px;display:flex;flex-direction:column;justify-content:center"></div>
     </div>
     <p class="mapcaption" id="mapCaption" aria-live="polite"></p>
@@ -2046,6 +2068,66 @@ var RFH = (function () {
     return out;
   };
 
+  /* ================= in-map unit popup (pure model) ================= */
+  /**
+   * Rows for the unit popup. who: 'me' | 'g:<groupId>'.
+   * st: {draws, general, me (profile), hunters {id: hunter}, groups {id: group}, overlays (visible chips)}
+   * -> {who, rows:[{key, label, tag, icon, state, chip, odds, guaranteed, bow, why, priority, notEntered, limiting[], fact}], shown, more, empty, hint}
+   */
+  R.unitPopupModel = function (w, who, st) {
+    st = st || {};
+    var draws = st.draws, G = st.general, me = st.me || { priorities: {} }, hunters = st.hunters || {}, groups = st.groups || {};
+    var grp = who && who.indexOf('g:') === 0 ? groups[who.slice(2)] : null;
+    var mem = grp ? grp.memberIds.map(function (id) { return hunters[id]; }).filter(Boolean) : null;
+    var keys = [];
+    function addKey(k) { if (k && draws && draws.byKey && draws.byKey[k] && keys.indexOf(k) < 0) keys.push(k); }
+    R.arr(st.overlays).forEach(function (c) { addKey(c.key); });
+    if (grp) mem.forEach(function (m) { R.wantedKeys(m).forEach(addKey); });
+    else R.wantedKeys(me).forEach(addKey);
+    var entered = grp ? mem.some(function (m) { return Object.keys(m.priorities || {}).some(function (k) { return m.priorities[k].want && m.priorities[k].p != null; }); })
+      : Object.keys(me.priorities || {}).some(function (k) { return me.priorities[k].want && me.priorities[k].p != null; });
+    var rows = [];
+    function rowFor(k, p, extra) {
+      var L = draws.byKey[k], c = R.unitChance(draws, k, w, p, G), g = R.isGuaranteed(c);
+      var r = { key: k, label: R.licenceLabel(L), tag: R.licenceTag(L), icon: R.SPECIES_ICON[L.species] || null, state: c.state, chip: R.chipText(c),
+        odds: c.odds && !c.odds.general ? c.odds.pct : (c.state === 'general' ? null : null), oddsBasis: c.odds ? c.odds.basis : '', general: c.state === 'general',
+        guaranteed: g.ok, bow: !!g.bow || !!c.archeryOnly, why: g.ok ? g.why : (c.reason || R.STATE_LABEL[c.state]), priority: p, notEntered: p == null, limiting: [], need: c.need, year: c.year, all: !!c.all };
+      Object.keys(extra || {}).forEach(function (x) { r[x] = extra[x]; });
+      return r;
+    }
+    if (!entered && !grp) {
+      // nothing entered yet: every animal with a draw choice or a general season here, as plain facts
+      (draws && draws.licences || []).forEach(function (L) {
+        var gen = R.generalFor(G, L, w), has = L.unitGroups[w] && L.unitGroups[w].length;
+        if (!has && !gen.length) return;
+        var r = rowFor(L.key, null);
+        r.fact = r.general || gen.length ? 'No draw needed' + (gen[0] && gen[0].type !== 'general' ? ' (archery only)' : '') :
+          r.all ? 'Everyone drawn in ' + r.year : (r.need != null ? 'Lowest priority drawn ' + r.year + ': ' + r.need : 'No result published');
+        r.general = gen.length > 0; r.bow = gen.length > 0 && !gen.some(function (x) { return x.type === 'general'; });
+        r.guaranteed = r.general;
+        rows.push(r);
+      });
+      var rk = function (r) { return r.general ? (r.bow ? 1 : 0) : 2; };
+      rows.sort(function (a, b) { return rk(a) - rk(b) || (a.need == null ? 99 : a.need) - (b.need == null ? 99 : b.need); });
+    } else {
+      keys.forEach(function (k) {
+        if (grp) {
+          var eff = R.groupEffective(mem, k);
+          if (!eff.wanting.length) return;
+          rows.push(rowFor(k, eff.p, { limiting: eff.limiting.map(function (id) { return hunters[id] ? hunters[id].nickname : id; }), missing: eff.missing.map(function (id) { return hunters[id] ? hunters[id].nickname : id; }) }));
+        } else {
+          var mp = me.priorities && me.priorities[k], chip = R.arr(st.overlays).filter(function (c) { return c.key === k && c.who === 'custom'; })[0];
+          var p = mp && mp.p != null ? mp.p : (chip ? chip.p : null);
+          rows.push(rowFor(k, p, chip && !(mp && mp.p != null) ? { custom: true } : null));
+        }
+      });
+      rows = rows.filter(function (r) { return r.state !== 'none' || keys.indexOf(r.key) < 3; });
+    }
+    var CAP = 6;
+    return { who: grp ? who : 'me', groupName: grp ? grp.name : '', rows: rows, shown: rows.slice(0, CAP), more: Math.max(0, rows.length - CAP), empty: !entered && !grp,
+      hint: !entered && !grp ? 'Add your priority access to see your odds.' : '' };
+  };
+
   /* ================= priorities from a screenshot or pasted text =================
      One tolerant parser for OCR text, pasted text and Claude's items. Never invents a number:
      a recognised draw without a readable number gets priority null; unrecognised lines are kept as "unmatched". */
@@ -2966,11 +3048,11 @@ globalThis.RFH = RFH;
     layer: ['overlays', 'priority', 'harvest'].indexOf(prefs.layer) >= 0 ? prefs.layer : 'overlays',
     year: null, yearView: 'latest', refKey: typeof prefs.refKey === 'string' ? prefs.refKey : '',
     sort: ['odds', 'closest', 'soonest', 'success'].indexOf(prefs.sort) >= 0 ? prefs.sort : 'odds', onlyNext: !!prefs.onlyNext,
-    guarIcons: prefs.guarIcons !== false, guarOnly: !!prefs.guarOnly,
+    guarIcons: prefs.guarIcons !== false, guarOnly: !!prefs.guarOnly, popWho: typeof prefs.popWho === 'string' ? prefs.popWho : 'me',
     baseTab: '', solo: null, sel: null, grpSel: '', notes: [], members: {}, cards: {}, groups: {}, profile: null,
     distCache: {}, chanceCache: {}, picking: false, pickFor: 'base'
   };
-  function savePrefs() { LS.set(K.prefs, { maxKm: S.maxKm, layer: S.layer, refKey: S.refKey, sort: S.sort, onlyNext: S.onlyNext, guarIcons: S.guarIcons, guarOnly: S.guarOnly }); }
+  function savePrefs() { LS.set(K.prefs, { maxKm: S.maxKm, layer: S.layer, refKey: S.refKey, sort: S.sort, onlyNext: S.onlyNext, guarIcons: S.guarIcons, guarOnly: S.guarOnly, popWho: S.popWho }); }
 
   /* ---------- my profile (nickname, avatar, home, priorities, bases, overlays) ---------- */
   function profile() { return S.profile || (S.profile = R.cleanProfile(Backend.members.peekMine() || {})); }
@@ -3572,13 +3654,20 @@ globalThis.RFH = RFH;
     M.overlay = svg.append('g').attr('id', 'overlay').node();
     M.zoom = d3.zoom().scaleExtent([1, 40]).clickDistance(6)
       .translateExtent([[M.vb[0], M.vb[1]], [M.vb[0] + M.vb[2], M.vb[1] + M.vb[3]]])
-      .on('zoom', function (e) { M.t = e.transform; M.k = e.transform.k; root.attr('transform', e.transform); positionOverlay(); })
+      .on('zoom', function (e) { M.t = e.transform; M.k = e.transform.k; root.attr('transform', e.transform); positionOverlay(); positionPopup(); })
       .on('end', function () { patternScale(); layoutLabels(); });
     svg.call(M.zoom);
     M.t = d3.zoomIdentity;
     var tip = $('mapTip');
+    function foldSetup() { if ($('setup').classList.contains('open')) { $('setup').classList.remove('open'); $('setupSummary').setAttribute('aria-expanded', 'false'); onLayout(); } }
+    svg.on('click.collapse', foldSetup);
+    svg.on('pointerdown.collapse', function () {
+      // the expanded setup bar pushes the map down on phones: fold it on the first map interaction
+      if ($('setup').classList.contains('open')) { $('setup').classList.remove('open'); $('setupSummary').setAttribute('aria-expanded', 'false'); onLayout(); }
+    });
     svg.on('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
+      if (POP.w) { tip.hidden = true; return; }
       var tg = e.target, w = tg && tg.getAttribute && tg.getAttribute('data-w'), pk = tg && tg.getAttribute && tg.getAttribute('data-park');
       if (!w && !pk) { tip.hidden = true; return; }
       clear(tip);
@@ -3603,8 +3692,9 @@ globalThis.RFH = RFH;
         return;
       }
       var tg = e.target, w = tg && tg.getAttribute && tg.getAttribute('data-w'), pk = tg && tg.getAttribute && tg.getAttribute('data-park');
-      if (pk) { toast(pk + ' is a national park — closed to hunting.'); return; }
-      if (w) selectUnit(w, { tab: true });
+      if (pk) { closeUnitPopup(); toast(pk + ' is a national park — closed to hunting.'); return; }
+      if (w) { selectUnit(w); openUnitPopup(w, d3.pointer(e, root.node())); }
+      else closeUnitPopup();
     });
     $('zoomIn').addEventListener('click', function () { svg.transition().duration(REDUCED ? 0 : 250).call(M.zoom.scaleBy, 1.6); });
     $('zoomOut').addEventListener('click', function () { svg.transition().duration(REDUCED ? 0 : 250).call(M.zoom.scaleBy, 1 / 1.6); });
@@ -3613,7 +3703,8 @@ globalThis.RFH = RFH;
     $('pickCancel').addEventListener('click', stopPicking);
     M.ok = true;
     measure(); patternScale(); layoutLabels();
-    window.addEventListener('resize', debounce(function () { measure(); patternScale(); layoutLabels(); onLayout(); }, 150));
+    window.addEventListener('resize', debounce(function () { measure(); patternScale(); layoutLabels(); onLayout(); positionPopup(); }, 150));
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && POP.w && [$('paSheet'), $('ovDialog'), $('helpPop'), $('cardPrompt')].every(function (x) { return x.hidden; }) && $('gate').hidden) closeUnitPopup(); });
   }
   function mapError(msg) { var e = $('mapError'); clear(e).appendChild(h('h4', null, 'Map unavailable')); e.appendChild(h('p', null, msg)); e.hidden = false; }
   function measure() {
@@ -3897,7 +3988,7 @@ globalThis.RFH = RFH;
       inp.setAttribute('aria-activedescendant', act >= 0 ? 'unit-opt-' + codes[act] : '');
       if (act >= 0) { highlight(codes[act]); var el = $('unit-opt-' + codes[act]); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
     }
-    function choose(c) { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.value = c + ' ' + unitName(c); highlight(null); selectUnit(c, { tab: true, zoom: true }); }
+    function choose(c) { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.value = c + ' ' + unitName(c); highlight(null); selectUnit(c, { zoom: true }); openUnitPopup(c); }
     inp.addEventListener('focus', draw);
     inp.addEventListener('input', debounce(draw, 60));
     inp.addEventListener('keydown', function (e) {
@@ -4028,7 +4119,11 @@ globalThis.RFH = RFH;
       chips.appendChild(h('span', { class: 'wcell' }, h('span', { class: 'wlab' }, (L ? R.licenceTag(L) : x.chip.key) + (x.chip.who !== 'me' ? ' · ' + x.who : '')), yaChip(x.chance)));
     });
     li.appendChild(chips);
-    function go() { selectUnit(r.w, { tab: true, zoom: true }); }
+    function go() { selectUnit(r.w, { zoom: true }); openUnitPopup(r.w); }
+    var det = h('button', { type: 'button', class: 'btn sm ghost wdet', id: 'wdet-' + r.w + '-' + Math.random().toString(36).slice(2, 6), 'aria-label': 'Details for WMU ' + r.w }, 'Details');
+    det.addEventListener('click', function (e) { e.stopPropagation(); selectUnit(r.w); selectTab('unit'); });
+    det.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    li.querySelector('.wtop').appendChild(det);
     li.addEventListener('click', go);
     li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     li.addEventListener('pointerenter', function () { highlight(r.w); });
@@ -4162,6 +4257,96 @@ globalThis.RFH = RFH;
     renderUnit(); renderHousingTowns();
     if (o.tab) selectTab('unit');
     if (o.zoom && M.ok) { var ix = D.index.filter(function (u) { return u.w === w; })[0]; if (ix) fitBox(ix.bbox, 8); }
+  }
+  /* =====================================================================
+     IN-MAP UNIT POPUP (tap a unit: animals + odds; never navigates by itself)
+     ===================================================================== */
+  var POP = { w: null, at: null, all: false };
+  function mapPx(x, y) { var p = toScreen(x, y); return [(p[0] - M.offX) / M.u, (p[1] - M.offY) / M.u]; }
+  function popWhoOptions() {
+    var out = [{ id: 'me', label: 'Me' }];
+    Object.keys(S.groups).forEach(function (k) { out.push({ id: 'g:' + k, label: S.groups[k].name }); });
+    return out;
+  }
+  function openUnitPopup(w, at) {
+    if (!D.meta.units[w]) return;
+    var u = D.meta.units[w];
+    POP.w = w; POP.all = false;
+    POP.at = at || (u.lat != null ? R.project(u.lon, u.lat) : null);
+    $('mapTip').hidden = true;
+    renderPopup(); positionPopup();
+  }
+  function closeUnitPopup() { POP.w = null; $('unitPop').hidden = true; }
+  function renderPopup() {
+    var w = POP.w, box = clear($('unitPop'));
+    if (!w) { box.hidden = true; return; }
+    var u = D.meta.units[w];
+    if (!popWhoOptions().some(function (o) { return o.id === S.popWho; })) S.popWho = 'me';
+    var model = R.unitPopupModel(w, S.popWho, { draws: D.draws, general: D.general, me: profile(), hunters: hunters(), groups: S.groups, overlays: visibleOverlays() });
+    box.setAttribute('aria-label', 'Unit ' + w + ' ' + u.name);
+    var head = h('div', { class: 'pophead' }, h('div', { style: 'min-width:0' }, h('b', null, w + ' · ' + u.name),
+      h('div', { class: 'small muted' }, basesOn().map(function (b) { var km = distFor(b)[w]; return km == null ? null : R.fmtKm(km) + ' from ' + b.label; }).filter(Boolean).join(' · '))),
+      h('button', { type: 'button', class: 'iconbtn popx', id: 'unitPopClose', 'aria-label': 'Close' }, '×'));
+    box.appendChild(head);
+    var opts = popWhoOptions();
+    if (opts.length > 1) {
+      var seg = h('div', { class: 'seg popwho', role: 'radiogroup', 'aria-label': 'Odds for' });
+      opts.forEach(function (o) {
+        var b = h('button', { type: 'button', role: 'radio', id: 'popwho-' + o.id.replace(/[^A-Za-z0-9_-]/g, '-'), 'aria-checked': String(S.popWho === o.id) }, o.label);
+        b.addEventListener('click', function () { S.popWho = o.id; savePrefs(); renderPopup(); positionPopup(); var nb = $('popwho-' + o.id.replace(/[^A-Za-z0-9_-]/g, '-')); if (nb) nb.focus(); });
+        seg.appendChild(b);
+      });
+      box.appendChild(seg);
+    }
+    var list = h('ul', { class: 'list poprows' });
+    var rows = POP.all ? model.rows : model.shown;
+    rows.forEach(function (r) {
+      var ic = s('svg', { width: 20, height: 20, 'aria-hidden': 'true' }); if (r.icon) ic.appendChild(s('use', { href: '#' + r.icon }));
+      var right;
+      if (model.empty) right = h('span', { class: 'popfact' }, r.fact);
+      else if (r.notEntered) right = h('span', { class: 'popfact muted' }, r.state === 'general' ? 'No draw needed' : 'not entered');
+      else right = h('span', { class: 'popodds' + (r.general || r.odds == null ? ' word' : '') }, r.general ? 'No draw' : r.odds == null ? '—' : r.odds + '%');
+      var chipCls = { general: 'ya-gen', now: 'ya-now', y1: 'ya-1', y2: 'ya-2', y34: 'ya-34', y5: 'ya-5', unknown: 'ya-unk' }[r.state] || 'ya-nd';
+      var marks = h('span', { class: 'popmarks' },
+        r.guaranteed ? h('span', { class: 'gmark', title: 'Guaranteed: ' + r.why, 'aria-label': 'guaranteed' }, '★') : null,
+        r.bow ? (function () { var b = s('svg', { width: 14, height: 14, class: 'bow', 'aria-label': 'archery only', role: 'img' }); b.appendChild(s('use', { href: '#an-bow' })); return b; })() : null);
+      list.appendChild(h('li', { class: 'prow', title: r.why || '' },
+        h('span', { class: 'picon' }, ic),
+        h('span', { class: 'pname' }, h('span', null, r.label.replace(/^(.*) — (.*)$/, '$2 $1').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })),
+          r.limiting && r.limiting.length ? h('span', { class: 'small muted' }, ' · limited by ' + r.limiting.join(', ')) : null,
+          r.missing && r.missing.length ? h('span', { class: 'small muted' }, ' · not entered: ' + r.missing.join(', ')) : null,
+          !model.empty && !r.notEntered && r.priority != null ? h('span', { class: 'small muted' }, ' · p' + r.priority + (r.custom ? ' (custom)' : '')) : null),
+        model.empty ? null : h('span', { class: 'ya ' + chipCls }, r.general ? (r.bow ? 'No draw · bow' : 'No draw') : r.chip),
+        marks, right));
+    });
+    if (!rows.length) list.appendChild(h('li', { class: 'small muted', style: 'padding:6px 0' }, model.empty ? 'No draw and no general season listed for this unit.' : 'None of your animals has a draw or general season here.'));
+    box.appendChild(list);
+    if (model.more && !POP.all) box.appendChild(h('button', { type: 'button', class: 'btn sm ghost', id: 'unitPopMoreRows', onclick: function () { POP.all = true; renderPopup(); positionPopup(); } }, '+ ' + model.more + ' more'));
+    if (model.empty) box.appendChild(h('div', { class: 'pophint' }, h('span', { class: 'small' }, model.hint), h('button', { type: 'button', class: 'btn sm primary', id: 'unitPopPA', onclick: function () { openPA(); } }, 'Add Your Priority Access')));
+    else if (!model.empty && S.popWho === 'me' && rows.some(function (r) { return !r.notEntered && !r.general; })) box.appendChild(h('p', { class: 'small muted', style: 'margin:4px 0 0' }, 'Estimated odds from the 2024–25 draws. ★ = guaranteed next year.'));
+    box.appendChild(h('div', { class: 'popfoot' }, h('button', { type: 'button', class: 'btn sm ghost', id: 'unitPopMore', onclick: function () { selectTab('unit'); var p = $('tabs'); if (window.innerWidth < 960 && p) p.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); } }, 'More about this unit')));
+    $('unitPopClose').addEventListener('click', function () { closeUnitPopup(); });
+    box.hidden = false;
+    $('mapLive').textContent = 'Unit ' + w + ' ' + u.name + ': ' + (model.empty ? rows.map(function (r) { return r.label + ', ' + r.fact; }) : rows.map(function (r) { return r.label + ' ' + (r.general ? 'no draw needed' : r.notEntered ? 'priority not entered' : r.odds == null ? R.STATE_LABEL[r.state] : r.odds + ' percent') + (r.guaranteed ? ', guaranteed' : ''); })).join('; ');
+  }
+  function positionPopup() {
+    var box = $('unitPop'), wrap = $('mapWrap');
+    if (!POP.w || box.hidden) return;
+    var W = wrap.clientWidth, H = wrap.clientHeight;
+    var docked = W <= 520;
+    box.classList.toggle('docked', docked);
+    if (docked) { box.style.left = ''; box.style.top = ''; return; }
+    if (!M.ok || !POP.at) { box.style.left = '8px'; box.style.top = '8px'; return; }
+    var p = mapPx(POP.at[0], POP.at[1]);
+    if (p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H) { closeUnitPopup(); return; }
+    var cw = box.offsetWidth, ch = box.offsetHeight;
+    var left = p[0] + 14, top = p[1] + 14;
+    if (left + cw > W - 8) left = p[0] - cw - 14;
+    if (top + ch > H - 8) top = p[1] - ch - 14;
+    left = Math.max(8, Math.min(left, W - cw - 8)); top = Math.max(8, Math.min(top, H - ch - 8));
+    var zr = { x: W - 60, y: 0, w: 60, h: 220 };   // zoom buttons
+    if (left + cw > zr.x && top < zr.y + zr.h) left = Math.max(8, zr.x - cw - 8);
+    box.style.left = left + 'px'; box.style.top = top + 'px';
   }
   function sect(title, id) { var el = h('section', { class: 'sect', 'aria-labelledby': id }, h('h3', { id: id }, title)); return el; }
   function sourceLine(src, text, page) {
@@ -5232,7 +5417,7 @@ globalThis.RFH = RFH;
     if (!yrs.length) { S.year = null; return; }
     if (yrs.indexOf(S.year) < 0) S.year = yrs[yrs.length - 1];
   }
-  function refreshAll() { S.chanceCache = {}; ensureYear(); renderSummary(); renderBases(); renderOverlayRow(); recolor(); renderWhere(); renderFamily(); if (S.sel) renderUnit(); }
+  function refreshAll() { S.chanceCache = {}; ensureYear(); renderSummary(); renderBases(); renderOverlayRow(); recolor(); renderWhere(); renderFamily(); if (S.sel) renderUnit(); if (POP.w) { renderPopup(); positionPopup(); } }
   var refreshSoon = debounce(refreshAll, 140);
   function onLayout() { var st = $('setup'); if (st) document.documentElement.style.setProperty('--setup-h', (st.offsetHeight + 12) + 'px'); if (M.ok) { measure(); patternScale(); positionOverlay(); } }
   function banner() {
