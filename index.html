@@ -454,6 +454,7 @@ footer.sources{padding-bottom:max(48px,calc(env(safe-area-inset-bottom,0px) + 24
 .gstrip .gnames{color:var(--ink-2)}
 .guarline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
 .readzone{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:8px 0;background:var(--surface-2)}
+.rawtext{white-space:pre-wrap;font:12px/1.4 var(--f-num);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px;max-height:200px;overflow:auto}
 .dropzone{display:block;width:100%;min-height:72px;border:2px dashed var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;padding:12px;text-align:center;margin:6px 0}
 .dropzone:hover,.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
 .rlist .rrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -2070,50 +2071,82 @@ var RFH = (function () {
   };
   function fixWordDigits(w) { return /[a-z]/i.test(w) ? w.replace(/1/g, 'l').replace(/0/g, 'o').replace(/5/g, 's') : w; }
   function looksPrivate(line) { return /\b(win|wildlife identification|address|phone|email|dob|birth|customer)\b/i.test(line) || /\d{5,}/.test(line.replace(/\s/g, '')) && !/priority/i.test(line); }
-  /** one text line -> {printed, code, priority, wmus[]} (or null for blank/noise) */
-  function parseLine(line) {
-    var raw = String(line).replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
-    if (!raw || !/[a-z]/i.test(raw)) return null;
-    var toks = raw.split(/\s+/), code = null, pri = null, wmus = [], used = {};
-    // explicit labels
-    var m = raw.match(/\bpriority(?:\s*level)?\s*[:#=-]?\s*([0-9OoIl|SsB]{1,3})\b/i);
-    if (m) pri = R.ocrNumber(m[1]);
-    var mc = raw.match(/\b(?:draw\s*code|code)\s*[:#]?\s*(\d{1,3})\b/i) || raw.match(/\((\d{1,3})\)/);
-    if (mc && R.LICENCES[String(parseInt(mc[1], 10))]) code = String(parseInt(mc[1], 10));
-    // WMU numbers (444/446 style too)
-    var reW = /\bwmus?\s*((?:\d{3}\s*[\/,&]\s*)*\d{3})/ig, mw;
-    while ((mw = reW.exec(raw))) mw[1].split(/[\/,&\s]+/).forEach(function (x) { if (x) { wmus.push(x); used[x] = 1; } });
-    // remaining numeric tokens, left to right
-    var nums = [];
-    toks.forEach(function (t, i) {
-      var clean = t.replace(/[.,:;()\[\]#]+/g, '');
-      if (!clean || used[clean]) return;
-      var prev = (toks[i - 1] || '').toLowerCase();
-      if (/^\d{3}([\/,]\d{3})*$/.test(clean) && /wmu/.test(prev)) return;
-      if (/^(class|no|number)$/.test(prev.replace(/[^a-z]/g, ''))) return;
-      var n = /^\d{1,3}$/.test(clean) ? parseInt(clean, 10) : (i === toks.length - 1 && /[0-9]/.test(clean) || (i === toks.length - 1 && /^[OoIl|Ss]$/.test(clean) && /[a-z]{3}/i.test(toks.slice(0, i).join(' ')))) ? R.ocrNumber(clean) : null;
-      if (n != null) nums.push({ n: n, i: i, label: /code/.test(prev) });
-    });
-    if (!code && nums.length >= 2 && nums[0].i === 0 && R.LICENCES[String(nums[0].n)]) { code = String(nums[0].n); nums.shift(); }
-    else if (!code && nums.length >= 1 && nums[0].i === 0 && R.LICENCES[String(nums[0].n)] && /^\d{1,2}\s*[-:.)]/.test(raw)) { code = String(nums[0].n); nums.shift(); }
-    nums = nums.filter(function (x) { return !(code && x.n === parseInt(code, 10) && (x.label || x.i === 0)); });
-    if (pri == null && nums.length) pri = nums[nums.length - 1].n;
-    var printed = raw.replace(/\bpriority(?:\s*level)?\s*[:#=-]?\s*[0-9OoIl|SsB]{1,3}\b/i, '').replace(/\s+[0-9OoIl|Ss]{1,3}\s*$/, '').replace(/\s+/g, ' ').trim();
-    return { printed: printed || raw, code: code, priority: pri, wmus: wmus };
+  /*
+   * Layouts handled:
+   *  - AlbertaRELM "My Draw Summary" cards (the real layout, seen 2026-11):  "Antlered Elk - 18" then "Current Priority: 1".
+   *    The number after the dash is the DRAW CODE; the priority is ONLY the labelled number on the next line.
+   *  - "Name ... Priority: N" / "Priority Level N" on one line (also OCR-joined card lines).
+   *  - a table with a "Priority" header and the number at the end of each row (no labelled numbers anywhere).
+   * Label mode: if any line carries a labelled priority number, ONLY labelled numbers are priorities.
+   */
+  var LABEL_RE = /(?:c\s*u\s*r\s*r\s*e\s*n\s*t\s*)?p\s*r\s*[i1l|!]\s*[o0]\s*r\s*[i1l|!]\s*t\s*[y¥v]?(?:\s*l\s*e\s*v\s*e\s*l)?\s*[:;#=.\-]?\s*([0-9OoIl|SsB]{1,3})(?![0-9a-z])/i;
+  var CHEVRONS = /[\s]*[>›»)\]|}]+\s*$/;
+  function isNoise(l) {
+    var t = l.trim();
+    if (!t) return true;
+    if (/^[>›»<‹«)\](|}{•·.,:;\-–—_\s]+$/.test(t)) return true;                 // chevrons, bullets, rules
+    if (/^\d{1,2}[:.]\d{2}\b/.test(t) && !/[a-z]{4}/i.test(t.replace(/^\d{1,2}[:.]\d{2}/, ''))) return true;   // status-bar clock
+    return false;
   }
-  /** OCR text or pasted text -> [{printed, code, priority}] (no matching yet) */
+  /** one text line -> {printed, code, labelPri, trailing, dashNum, wmus[]} */
+  function lineInfo(line) {
+    var raw = String(line).replace(/[–—−]/g, '-').replace(/[‘’ʼ]/g, "'").replace(/\s+/g, ' ').trim();
+    raw = raw.replace(CHEVRONS, '').trim();
+    var info = { raw: raw, printed: raw, code: null, labelPri: null, trailing: null, dashNum: null, wmus: [] };
+    var m = raw.match(LABEL_RE), namePart = raw;
+    if (m) { info.labelPri = R.ocrNumber(m[1]); namePart = raw.slice(0, m.index).replace(/[\s\-:;,|]+$/, '').trim(); }
+    var mc = namePart.match(/\b(?:draw\s*code|code)\s*[:#]?\s*(\d{1,3})\b/i) || namePart.match(/\((\d{1,3})\)/);
+    if (mc && R.LICENCES[String(parseInt(mc[1], 10))]) { info.code = String(parseInt(mc[1], 10)); namePart = namePart.replace(mc[0], ' '); }
+    var reW = /\bwmus?\s*((?:\d{3}\s*[\/,&]\s*)*\d{3})/ig, mw;
+    while ((mw = reW.exec(namePart))) mw[1].split(/[\/,&\s]+/).forEach(function (x) { if (x) info.wmus.push(x); });
+    // leading code: "13 - Antlered Mule Deer"
+    var ml = namePart.match(/^(\d{1,2})\s*[-:.)]\s*(?=[a-z])/i);
+    if (ml && !info.code && R.LICENCES[String(parseInt(ml[1], 10))]) { info.code = String(parseInt(ml[1], 10)); namePart = namePart.slice(ml[0].length); }
+    // "Name - 18": a dash-separated trailing number; OCR often glues the card's ">" chevron on as one stray character ("- 18 y", "- 18 3")
+    var md = namePart.match(/[a-z)'.]\s*-\s*([0-9OoIl|]{1,3})\s*$/i) || namePart.match(/[a-z)'.]\s*-\s*([0-9OoIl|]{1,3})\s+(\S)\s*$/i);
+    if (md) { info.dashNum = R.ocrNumber(md[1]); info.afterDash = md[2] || null; namePart = namePart.slice(0, namePart.length - md[0].length + 1); }
+    else {
+      var mt = namePart.match(/\s([0-9OoIl|SsB]{1,3})\s*$/);
+      if (mt && !/\b(wmus?|class|no|number)\s*$/i.test(namePart.slice(0, mt.index)) && /[a-z]{3}/i.test(namePart.slice(0, mt.index))) {
+        var tn = R.ocrNumber(mt[1]);
+        if (tn != null && (/[0-9]/.test(mt[1]) || mt[1].length === 1)) { info.trailing = tn; namePart = namePart.slice(0, mt.index); }
+      }
+    }
+    info.printed = namePart.replace(/\s+/g, ' ').replace(/[\s\-:;,]+$/, '').trim();
+    return info;
+  }
+  function hasLabelledNumber(text) { return String(text || '').split(/\r?\n/).some(function (l) { return LABEL_RE.test(l); }); }
+  /** OCR text or pasted text -> [{printed, code, priority, labelled}] (matching happens in matchPriorityItems) */
   R.parsePriorityText = function (text) {
     var lines = String(text == null ? '' : text).split(/\r?\n/).map(function (l) { return l.replace(/\t/g, '  '); });
-    var out = [];
+    var labelMode = hasLabelledNumber(text);
+    var out = [], last = null, lastLine = -9;
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i].trim();
-      if (!l || looksPrivate(l)) continue;
-      if (/priorit/i.test(l) && !/\d/.test(l) && !/(deer|elk|moose|sheep|antelope|pronghorn|goat|turkey|bison)/i.test(l)) continue;   // table header
-      // a draw row whose cells were split across lines: "Antlered Mule Deer" + next line "4"
-      var p = parseLine(l);
-      if (!p) continue;
-      if (p.priority == null && i + 1 < lines.length && /^\s*[0-9OoIl|SsB]{1,3}\s*$/.test(lines[i + 1])) { p.priority = R.ocrNumber(lines[i + 1]); i++; }
-      out.push(p);
+      if (isNoise(l) || looksPrivate(l)) continue;
+      var info = lineInfo(l);
+      var named = /[a-z]{3}/i.test(info.printed) && !/^(current\s*)?p\s*r\s*[i1l|!]\s*[o0]\s*r/i.test(info.printed);
+      // "urrent Priority: 1" (OCR lost the C): a labelled number whose text part names no draw is a priority line
+      if (named && info.labelPri != null && !info.code && info.dashNum == null && !R.licenceFromName(info.printed, info.wmus).key) named = false;
+      if (!named) {
+        // a lone "Current Priority: N" belongs to the nearest PRECEDING draw line (within two lines)
+        if (info.labelPri != null && last && last.priority == null && i - lastLine <= 2) { last.priority = info.labelPri; last.labelled = true; }
+        else if (!labelMode && last && last.priority == null && i - lastLine === 1 && /^\s*[0-9OoIl|SsB]{1,3}\s*$/.test(l)) last.priority = R.ocrNumber(l);
+        continue;
+      }
+      if (/priorit/i.test(l) && info.labelPri == null && !/(deer|elk|moose|sheep|antelope|pronghorn|goat|turkey|bison)/i.test(l)) continue;   // header / half-cut prose
+      var item = { printed: info.printed, code: info.code, priority: null, wmus: info.wmus, labelled: false };
+      var byName = R.licenceFromName(info.printed, info.wmus).key;
+      var num = info.dashNum != null ? info.dashNum : info.trailing;
+      if (num == null && info.labelPri == null && !info.code && !byName) continue;   // titles and stray prose: not a draw line
+      if (num != null) {
+        if (!item.code && R.LICENCES[String(num)] && (info.dashNum != null || labelMode || String(num) === byName)) item.code = String(num);   // that's the draw code
+        else if (!labelMode && !(info.dashNum != null && R.LICENCES[String(num)])) item.priority = num;
+        // no labels anywhere: "Name - 13 4" = code then priority
+        if (!labelMode && item.code && info.afterDash && /^[0-9]$/.test(info.afterDash)) item.priority = parseInt(info.afterDash, 10);
+      }
+      if (info.labelPri != null) { item.priority = info.labelPri; item.labelled = true; }
+      out.push(item); last = item; lastLine = i;
     }
     return out;
   };
@@ -2169,13 +2202,15 @@ var RFH = (function () {
       }
       var byName = R.licenceFromName(printed, R.arr(it.wmus));
       var key = null, conf = 'high';
+      var ownCode = code && R.LICENCES[code] ? code : byName.key;
+      if (p != null && !it.labelled && ownCode && String(p) === ownCode) { p = null; note = 'the only number read is the draw code \u2014 check this'; }
       if (code && R.LICENCES[code]) {
         key = code;
         if (byName.key && byName.key !== code) { conf = 'low'; note = 'the code and the name disagree — used the code'; }
       } else if (byName.key) { key = byName.key; if (byName.guess) { conf = 'low'; note = 'antlered or antlerless not shown — check this'; } }
       if (!key) { if (printed && /[a-z]{3}/i.test(printed)) out.unmatched.push(printed); return; }
       if (p == null) { conf = 'low'; note = note || 'no readable priority number'; }
-      var row = { licenceKey: key, printed: printed, priority: p, confidence: conf, note: note };
+      var row = { licenceKey: key, printed: printed, code: code && R.LICENCES[code] ? code : '', priority: p, confidence: conf, note: note };
       if (seen[key] != null) {
         var prev = out.matched[seen[key]];
         if (prev.confidence === 'low' && conf === 'high') out.matched[seen[key]] = row;
@@ -2198,12 +2233,15 @@ var RFH = (function () {
     });
   };
   R.priorityReadPrompt = function () {
-    return 'This is the viewer’s own screenshot of their Alberta hunting draw priority list (AlbertaRELM). ' +
-      'Return ONLY JSON {"items":[{"printed":"<draw name exactly as shown>","code":"<draw code number if visible, else empty>","priority":<integer or null>}]} with one item for every draw line visible. ' +
-      'priority is the priority number shown for that draw, as an integer; use null when it is not readable. Do not guess numbers that are not visible. ' +
-      'Ignore everything else on the page: do not return names, WIN numbers, addresses or any other personal details. ' +
+    return 'This is the viewer’s own screenshot of their Alberta hunting draw priorities (AlbertaRELM “My Draw Summary”). ' +
+      'Each draw is a card with TWO lines: the first line is the draw name, a dash and the DRAW CODE (for example “Antlered Elk - 18”: 18 is the draw code, NOT a priority); ' +
+      'the second line is “Current Priority: N”, and N is the priority. ' +
+      'Return ONLY JSON {"items":[{"printed":"<draw name without the code>","code":"<the number after the dash, as a string, or empty>","priority":<the number after Current Priority, as an integer, or null>}]} with one item per card. ' +
+      'Never return the draw code as the priority. Use null when the Current Priority number is not readable; do not guess numbers that are not visible. Priority 0 is a real value. ' +
+      'Ignore the status bar, the page title, chevrons and everything else: do not return names, WIN numbers, addresses or any other personal details. ' +
       'If the image is not a draw priority list, reply {"items":[],"note":"not_a_priority_list"}.';
   };
+
   /** validate Claude's reply shape (untrusted) */
   R.cleanReadReply = function (v) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return { items: [], note: 'bad_reply' };
@@ -4120,7 +4158,7 @@ globalThis.RFH = RFH;
         h('span', { class: 'pname' }, h('span', null, r.label.replace(/^(.*) — (.*)$/, '$2 $1').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })),
           r.limiting && r.limiting.length ? h('span', { class: 'small muted' }, ' · limited by ' + r.limiting.join(', ')) : null,
           r.missing && r.missing.length ? h('span', { class: 'small muted' }, ' · not entered: ' + r.missing.join(', ')) : null,
-          !model.empty && !r.notEntered && r.priority != null ? h('span', { class: 'small muted' }, ' · p' + r.priority + (r.custom ? ' (custom)' : '')) : null),
+          !model.empty && !r.notEntered && r.priority != null ? h('span', { class: 'small muted' }, ' \u00b7 priority ' + r.priority + (r.custom ? ' (custom)' : '')) : null),
         model.empty ? null : h('span', { class: 'ya ' + chipCls }, r.general ? (r.bow ? 'No draw · bow' : 'No draw') : r.chip),
         marks, right));
     });
@@ -4589,7 +4627,7 @@ globalThis.RFH = RFH;
     var ctl = RD.ctl = new AbortController();
     $('prioBusy').hidden = false; $('prioBusyText').textContent = 'Reading your screenshot…'; readMsg(''); $('prioReview').hidden = true;
     Backend.ai.readPriorities(file, { signal: ctl.signal, onProgress: function (pct, label) { if (RD.ctl === ctl) $('prioBusyText').textContent = (label || 'Reading your screenshot') + '… ' + pct + '%'; } })
-      .then(function (r) { if (RD.ctl !== ctl) return; showReview(R.matchPriorityItems(r.items), r.note); },
+      .then(function (r) { if (RD.ctl !== ctl) return; showReview(R.matchPriorityItems(r.items), r.note, r.text || ''); },
         function (e) {
           if (RD.ctl !== ctl) return;
           var c = e && e.code;
@@ -4607,14 +4645,16 @@ globalThis.RFH = RFH;
     if (!t.trim()) { readMsg('Paste the text from your AlbertaRELM priority page first.'); $('prioText').focus(); return; }
     readMsg(''); RD.source = 'pasted text'; showReview(R.matchPriorityItems(R.parsePriorityText(t)), '');
   }
-  function showReview(res, note) {
+  function showReview(res, note, rawText) {
     var box = clear($('prioReview'));
+    var rawBox = rawText ? h('details', { class: 'small', id: 'prioRaw' }, h('summary', null, 'Show the text we read'), h('pre', { class: 'rawtext' }, rawText)) : null;
     box.hidden = false;
-    RD.review = res.matched.map(function (m) { return { licenceKey: m.licenceKey, printed: m.printed, priority: m.priority, on: m.confidence === 'high' && m.priority != null, confidence: m.confidence, note: m.note }; });
+    RD.review = res.matched.map(function (m) { return { licenceKey: m.licenceKey, printed: m.printed, code: m.code || '', priority: m.priority, on: m.confidence === 'high' && m.priority != null, confidence: m.confidence, note: m.note }; });
     if (!res.matched.length) {
       box.appendChild(h('div', { class: 'empty' }, h('h4', null, note === 'not_a_priority_list' ? 'That doesn’t look like a priority list' : 'No draws recognised'),
         h('p', null, 'A good screenshot shows the whole draw priority list with readable text — a screen capture, not a photo of the screen at an angle. You can also paste the text below, or enter the numbers by hand in the list.')));
       if (res.unmatched.length) box.appendChild(h('details', null, h('summary', null, 'Lines we couldn’t match (' + res.unmatched.length + ')'), h('ul', { class: 'small' }, res.unmatched.slice(0, 30).map(function (u) { return h('li', null, u); }))));
+      if (rawBox) box.appendChild(rawBox);
       box.appendChild(h('button', { type: 'button', class: 'btn', id: 'prioDiscard', onclick: discardReview }, 'Close'));
       return;
     }
@@ -4634,11 +4674,12 @@ globalThis.RFH = RFH;
       dn.addEventListener('click', function () { inp.value = String(Math.max(0, (r.priority == null ? 1 : r.priority) - 1)); upd(); });
       up.addEventListener('click', function () { inp.value = String(Math.min(R.PRIORITY_MAX, (r.priority == null ? -1 : r.priority) + 1)); upd(); });
       ul.appendChild(h('li', { class: 'rrow' + (r.confidence === 'low' ? ' low' : '') },
-        h('label', { for: cid, class: 'pacheck' }, cb, h('span', null, h('b', null, R.licenceLabel(D.draws.byKey[r.licenceKey]) || ('Draw ' + r.licenceKey)), h('span', { class: 'small muted' }, ' read as “' + r.printed + '”'), r.confidence === 'low' ? h('span', { class: 'badge opinion', style: 'margin-left:6px' }, 'check this') : null, r.note ? h('span', { class: 'small muted' }, ' — ' + r.note) : null)),
+        h('label', { for: cid, class: 'pacheck' }, cb, h('span', null, h('b', null, R.licenceLabel(D.draws.byKey[r.licenceKey]) || ('Draw ' + r.licenceKey)), h('span', { class: 'small muted' }, ' read as “' + r.printed + (r.code ? ' – ' + r.code : '') + '”' + (r.code ? ' · code ' + r.code : '')), r.confidence === 'low' ? h('span', { class: 'badge opinion', style: 'margin-left:6px' }, 'check this') : null, r.note ? h('span', { class: 'small muted' }, ' — ' + r.note) : null)),
         h('div', { class: 'pastep' }, h('div', { class: 'stepper' }, dn, inp, up), ch)));
     });
     box.appendChild(ul);
     if (res.unmatched.length) box.appendChild(h('details', null, h('summary', null, 'Unmatched lines (' + res.unmatched.length + ')'), h('ul', { class: 'small' }, res.unmatched.slice(0, 30).map(function (u) { return h('li', null, u); }))));
+    if (rawBox) box.appendChild(rawBox);
     if (res.rejected.length) box.appendChild(h('p', { class: 'small muted' }, res.rejected.length + ' number' + (res.rejected.length === 1 ? ' was' : 's were') + ' outside 0–' + R.PRIORITY_READ_MAX + ' and ignored.'));
     box.appendChild(h('div', { class: 'row' },
       PA.target ? null : h('button', { type: 'button', class: 'btn primary', id: 'prioApplyMap', onclick: function () { applyReview(true); } }, 'Apply and show on map'),
