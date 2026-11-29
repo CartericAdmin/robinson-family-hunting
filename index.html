@@ -314,22 +314,8 @@ details[open]>summary::before{transform:rotate(45deg)}
 .composer{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 
 /* notes */
-.notecard{padding:12px 0;border-bottom:1px solid var(--line)}
-.notecard .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
-.notecard .who{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:600}
-.notecard .who svg{width:22px;height:22px}
-.notecard .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
-.notecard .acts{display:flex;gap:6px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
-.filters > *{flex:1 1 140px}
 
 /* vault */
-.vault{border:2px solid var(--ink);border-radius:var(--r);padding:14px;background:var(--surface)}
-.vault .lockhd{display:flex;gap:10px;align-items:center}
-.vault .lockhd svg{width:28px;height:28px;flex:none}
-.contact{padding:10px 0;border-bottom:1px solid var(--line)}
-.status-pill{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--surface-3)}
-.status-pill.yes{background:var(--ok-soft);color:var(--ok)} .status-pill.no{background:var(--err-soft);color:var(--err)}
 
 /* toast, popovers, footer */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:8px 8px 8px 16px;border-radius:var(--r);display:flex;gap:10px;align-items:center;z-index:80;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
@@ -435,6 +421,8 @@ footer.sources .ds{padding:8px 0;border-bottom:1px solid var(--line)}
 .grp{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;margin:8px 0}
 .cardout textarea{font-family:var(--f-num);font-size:12px}
 #overlay{pointer-events:none}
+.phface{flex:none} .phface circle:first-child{fill:var(--surface-3)} .phface .ph2{fill:var(--line-strong)}
+.hunter.empty b{color:var(--ink-2)}
 .unitpop{position:absolute;z-index:6;width:min(320px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 10px 6px}
 .unitpop.docked{left:8px!important;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));top:auto!important;width:auto;max-height:55%}
 .pophead{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
@@ -702,9 +690,6 @@ html:not(.rfh-ready) #app{visibility:hidden}
       <button type="button" role="tab" id="tab-unit" aria-controls="panel-unit" aria-selected="false" tabindex="-1">Unit</button>
       <button type="button" role="tab" id="tab-family" aria-controls="panel-family" aria-selected="false" tabindex="-1">Family</button>
       <button type="button" role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="false" tabindex="-1">Ask</button>
-      <button type="button" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1">Notes</button>
-      <button type="button" role="tab" id="tab-access" aria-controls="panel-access" aria-selected="false" tabindex="-1">Land access</button>
-      <button type="button" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" tabindex="-1">Rules &amp; dates</button>
     </div>
 
     <div class="tabpanel" role="tabpanel" id="panel-where" aria-labelledby="tab-where">
@@ -739,8 +724,12 @@ html:not(.rfh-ready) #app{visibility:hidden}
 
     <div class="tabpanel" role="tabpanel" id="panel-family" aria-labelledby="tab-family" hidden>
       <h2>Family</h2>
-      <section class="sect" aria-labelledby="famHunters"><h3 id="famHunters">Hunters</h3>
-        <p class="small muted">Everyone adds their own profile and priorities. On the family page they appear here automatically; on the open link, add each other’s hunter cards.</p>
+      <section class="sect" aria-labelledby="famRoster"><h3 id="famRoster">Robinson Family</h3>
+        <p class="small muted" id="rosterNote"></p>
+        <ul class="list" id="rosterList"></ul>
+        <div class="row" id="famShareRow" hidden><button type="button" class="btn" id="famShare">Share family card</button></div>
+        <div id="famOut" class="cardout" hidden></div></section>
+      <section class="sect" aria-labelledby="famHunters"><h3 id="famHunters">Other hunters</h3>
         <ul class="list" id="familyList"></ul></section>
       <section class="sect" aria-labelledby="famCard"><h3 id="famCard">My hunter card</h3>
         <p class="small" id="cardLinkNote"></p>
@@ -760,101 +749,18 @@ html:not(.rfh-ready) #app{visibility:hidden}
 
     <div class="tabpanel" role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" hidden>
       <h2>Ask</h2>
-      <p class="muted small" id="askIntro">Answers come from this page&rsquo;s data and the family&rsquo;s notes, with the year and source. The Alberta regulations are the authority.</p>
+      <p class="muted small" id="askIntro">Answers come from this page&rsquo;s data and the family&rsquo;s priorities, with the year and source. The Alberta regulations are the authority.</p>
       <p class="notice" id="askUnavailable" hidden></p>
       <div class="chatlog" id="askLog" role="log" aria-live="polite" aria-label="Conversation"></div>
       <div class="suggest" id="askChips"></div>
       <div class="composer" id="askComposer">
-        <label for="askInput" class="vh">Your question or note</label>
-        <textarea id="askInput" placeholder="Ask about units, draws, access&hellip; or type a note to save"></textarea>
-        <div class="row"><button type="button" class="btn primary" id="askBtn">Ask</button><button type="button" class="btn" id="askStop" hidden>Stop</button><button type="button" class="btn" id="askSaveNote">Save as note</button></div>
+        <label for="askInput" class="vh">Your question</label>
+        <textarea id="askInput" placeholder="Ask about units, draws, odds or your family&hellip;"></textarea>
+        <div class="row"><button type="button" class="btn primary" id="askBtn">Ask</button><button type="button" class="btn" id="askStop" hidden>Stop</button></div>
         <p class="small muted" id="askStatus" role="status"></p>
       </div>
     </div>
 
-    <div class="tabpanel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
-      <h2>Family notes</h2>
-      <p class="muted small" id="notesWhere"></p>
-      <p class="notice" id="notesStatus" role="status" hidden></p>
-      <form id="noteForm" class="sect" novalidate>
-        <h3 id="noteFormTitle">Add a note</h3>
-        <div class="grid2">
-          <div class="field"><label for="noteUnit">Unit (optional)</label><select id="noteUnit"></select><p class="err" id="noteUnitErr"></p></div>
-          <div class="field"><label for="noteSpecies">Species (optional)</label><select id="noteSpecies"></select></div>
-          <div class="field"><label for="noteKind">Kind</label><select id="noteKind"></select></div>
-          <div class="field"><label for="noteDate">Date (optional)</label><input type="date" id="noteDate"><p class="err" id="noteDateErr"></p></div>
-        </div>
-        <div class="field" style="margin-top:8px"><label for="noteText">Note</label><textarea id="noteText" maxlength="2000"></textarea><p class="err" id="noteTextErr" role="alert"></p></div>
-        <div class="row" style="margin-top:8px"><button type="submit" class="btn primary" id="noteSave">Save note</button><button type="button" class="btn" id="noteCancelEdit" hidden>Cancel edit</button></div>
-      </form>
-      <div class="filters">
-        <div class="field"><label for="noteFilterUnit">Unit</label><select id="noteFilterUnit"><option value="">All units</option><option value="@sel">Selected unit</option></select></div>
-        <div class="field"><label for="noteFilterKind">Kind</label><select id="noteFilterKind"><option value="">All kinds</option></select></div>
-        <div class="field"><label for="noteFilterText">Search</label><input type="search" id="noteFilterText"></div>
-      </div>
-      <ul class="list" id="notesList" aria-live="polite"></ul>
-      <div class="empty" id="notesEmpty" hidden></div>
-    </div>
-
-    <div class="tabpanel" role="tabpanel" id="panel-access" aria-labelledby="tab-access" hidden>
-      <h2>Land access</h2>
-      <div id="accessBody"></div>
-      <section class="sect vault" id="vault" aria-labelledby="vaultTitle">
-        <div class="lockhd"><svg aria-hidden="true" id="vaultIcon"><use href="#i-lock"/></svg><h3 id="vaultTitle">Landowner contacts &mdash; passcode locked</h3></div>
-        <ul class="small" id="vaultFacts">
-          <li>Contacts are encrypted in your browser before they are saved; the database only ever holds scrambled text.</li>
-          <li>The passcode is shared by word of mouth. There is no reset: if it is lost, the saved contacts cannot be recovered.</li>
-          <li>Only people this page is shared with can reach it at all.</li>
-        </ul>
-        <p class="notice" id="vaultUnavailable" hidden></p>
-        <p class="status-line" id="vaultState" role="status"></p>
-        <div id="vaultSetup" hidden class="gate-step">
-          <p>Set the family passcode once. Tell it to family members in person or by phone.</p>
-          <div class="field"><label for="vaultNewPass">New passcode</label><input type="password" id="vaultNewPass" autocomplete="new-password"></div>
-          <div class="field"><label for="vaultNewPass2">Type it again</label><input type="password" id="vaultNewPass2" autocomplete="new-password"></div>
-          <p class="err" id="vaultSetupErr" role="alert"></p>
-          <button type="button" class="btn primary" id="vaultCreate">Set passcode</button>
-        </div>
-        <div id="vaultUnlock" hidden class="gate-step">
-          <div class="field"><label for="vaultPass">Passcode</label><input type="password" id="vaultPass" autocomplete="off"></div>
-          <p class="err" id="vaultErr" role="alert"></p>
-          <button type="button" class="btn primary" id="vaultOpen">Unlock</button>
-        </div>
-        <div id="vaultBody" hidden>
-          <div class="row" style="justify-content:space-between"><span class="small muted" id="vaultCount"></span><button type="button" class="btn" id="vaultLock">Lock</button></div>
-          <form id="contactForm" class="sect" novalidate>
-            <h4 id="contactFormTitle">Add a contact</h4>
-            <div class="grid2">
-              <div class="field"><label for="cName">Name</label><input type="text" id="cName" maxlength="120" autocomplete="off"></div>
-              <div class="field"><label for="cPhone">Phone</label><input type="text" id="cPhone" maxlength="40" inputmode="tel" autocomplete="off"></div>
-              <div class="field"><label for="cLand">Land location (legal land description or nearest road)</label><input type="text" id="cLand" maxlength="300"></div>
-              <div class="field"><label for="cUnit">Unit</label><select id="cUnit"></select></div>
-              <div class="field"><label for="cStatus">Permission</label><select id="cStatus"></select></div>
-              <div class="field"><label for="cLast">Last contacted</label><input type="date" id="cLast"></div>
-              <div class="field"><label for="cSpecies">Species and conditions</label><input type="text" id="cSpecies" maxlength="200"></div>
-              <div class="field"><label for="cConditions">Their conditions</label><input type="text" id="cConditions" maxlength="600"></div>
-            </div>
-            <div class="field" style="margin-top:8px"><label for="cNotes">Notes</label><textarea id="cNotes" maxlength="2000"></textarea></div>
-            <p class="err" id="cErr" role="alert"></p>
-            <div class="row"><button type="submit" class="btn primary" id="cSave">Save contact</button><button type="button" class="btn" id="cCancel" hidden>Cancel edit</button></div>
-          </form>
-          <ul class="list" id="contactList"></ul>
-          <div class="empty" id="contactEmpty" hidden></div>
-        </div>
-        <details class="sect" id="vaultResetBox" hidden><summary>Lost the passcode? (owner only)</summary>
-          <p>Starting over deletes every saved contact for everyone and lets you set a new passcode. Type <b>DELETE</b> to confirm.</p>
-          <div class="field"><label for="vaultResetConfirm">Type DELETE</label><input type="text" id="vaultResetConfirm" autocomplete="off"></div>
-          <button type="button" class="btn" id="vaultResetBtn">Delete all contacts and start over</button>
-          <p class="err" id="vaultResetErr" role="alert"></p>
-        </details>
-      </section>
-    </div>
-
-    <div class="tabpanel" role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden>
-      <h2>Rules &amp; dates</h2>
-      <p class="note-line">The current Alberta Guide to Hunting Regulations and AlbertaRELM are the authority. Check them before you apply or hunt.</p>
-      <div id="rulesBody"></div>
-    </div>
   </section>
 </main>
 
@@ -880,6 +786,7 @@ html:not(.rfh-ready) #app{visibility:hidden}
   <div class="card wide">
     <h3 id="paTitle">Your priority access</h3>
     <p class="small">Tick what you’d like to hunt and enter your priority for each. Leave a priority blank if you don’t know it yet — it shows as “not entered”, never as 0.</p>
+    <p class="small" id="paOneLine"><b>Priority is per draw type, not per unit.</b> In a group application the lowest member&rsquo;s priority counts.</p>
     <section class="readzone" aria-labelledby="readTitle">
       <h4 id="readTitle">Fill from a screenshot</h4>
       <button type="button" class="dropzone" id="prioDrop">Drop a screenshot of your AlbertaRELM draw priorities here, or choose a file<span class="small muted"> — you can also paste an image (Ctrl/⌘+V)</span></button>
@@ -1509,9 +1416,7 @@ var RFH = (function () {
   R.adaptResearch = function (raw) {
     var o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     var out = { present: !!(raw && typeof raw === 'object'), intel: [], intelByUnit: {}, publicAccess: [], publicByUnit: {}, lodging: [], lodgingByUnit: {},
-      prioritySystem: R.toItems(o.priority_system), ruleChanges: R.toItems(o.rule_changes), keyDates: R.toItems(o.key_dates),
-      nearWmus: { calgary: R.wmuList(o.near_wmus && o.near_wmus.calgary), 'buck-lake': R.wmuList(o.near_wmus && (o.near_wmus.buck_lake || o.near_wmus['buck-lake'])) },
-      law: [], lease: null, countyMaps: [], otherRoutes: [], etiquette: [] };
+      prioritySystem: R.toItems(o.priority_system) };
     R.arr(o.wmu_intel).forEach(function (it, i) {
       if (!it || typeof it !== 'object') return;
       var src = R.safeUrl(it.source);
@@ -1537,19 +1442,6 @@ var RFH = (function () {
       out.lodging.push(n);
       n.wmus.forEach(function (w) { (out.lodgingByUnit[w] || (out.lodgingByUnit[w] = [])).push(n); });
     });
-    var pa = o.private_access && typeof o.private_access === 'object' ? o.private_access : {};
-    out.law = R.toItems(pa.law);
-    if (pa.lease_lookup && typeof pa.lease_lookup === 'object') {
-      var L = pa.lease_lookup;
-      out.lease = { url: R.safeUrl(L.tool_url), steps: R.arr(L.steps).map(function (s) { return R.str(s, 600); }).filter(Boolean),
-        rules: R.arr(L.rules).map(function (s) { return R.str(s, 600); }).filter(Boolean), dispute: R.str(L.dispute_line, 300), source: R.safeUrl(L.source) };
-    }
-    out.countyMaps = R.arr(pa.county_maps).map(function (c) {
-      return c && typeof c === 'object' && c.municipality ? { municipality: R.str(c.municipality, 120), map: R.str(c.map, 200), price: R.str(c.price, 60),
-        url: R.safeUrl(c.url), phone: R.str(c.office_phone, 40), source: R.safeUrl(c.source) } : null;
-    }).filter(Boolean);
-    out.otherRoutes = R.toItems(pa.other_routes);
-    out.etiquette = R.toItems(pa.etiquette);
     return out;
   };
 
@@ -1578,8 +1470,7 @@ var RFH = (function () {
     });
     var asrc = {};
     Object.keys(o.allocation_sources && typeof o.allocation_sources === 'object' ? o.allocation_sources : {}).forEach(function (k) { asrc[R.canonSpecies(k)] = R.safeUrl(o.allocation_sources[k]); });
-    return { present: !!(raw && typeof raw === 'object'), notes: R.str(o.notes, 600), fees: fees, feeByCode: feeByCode, dates: texts(o.dates),
-      undersubscribed: texts(o.undersubscribed), priorityRules: texts(o.priority_rules), other: texts(o.other), allocations: [],
+    return { present: !!(raw && typeof raw === 'object'), notes: R.str(o.notes, 600), fees: fees, feeByCode: feeByCode,
       allocYear: R.int(o.allocations_year), allocByUnit: alloc, allocSources: asrc };
   };
 
@@ -1621,14 +1512,6 @@ var RFH = (function () {
     };
   };
 
-  /** merge the county map lists: research (county office) + iHunter (in-app map) */
-  R.mergeCountyMaps = function (research, ihunter) {
-    var map = {};
-    function key(s) { return R.norm(s).replace(/\b(county( of)?|municipal district( of)?|md( of)?|m\.d\.( of)?|the)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-    R.arr(research && research.countyMaps).forEach(function (c) { var k = key(c.municipality); map[k] = { name: c.municipality, county: c, ih: null }; });
-    R.arr(ihunter && ihunter.countyMaps).forEach(function (c) { var k = key(c.municipality); if (map[k]) map[k].ih = c; else map[k] = { name: c.municipality, county: null, ih: c }; });
-    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
-  };
 
   /* ================= draws: chance classification + ranking =================
      Only the LOWEST PRIORITY DRAWN per draw choice is published (no applied/drawn-by-priority table),
@@ -1826,6 +1709,7 @@ var RFH = (function () {
     var id = R.str(h.id, 60);
     return { id: /^[a-z0-9-]{1,60}$/.test(id) ? id : '', label: label, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
   };
+  R.validStamp = function (s) { return typeof s === 'string' && s.length <= 30 && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z)?$/.test(s); };
   R.validHid = function (s) { return typeof s === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(s); };
   R.cleanOverlay = function (c) {
     if (!c || typeof c !== 'object') return null;
@@ -1847,7 +1731,8 @@ var RFH = (function () {
       v: 1, nickname: R.cleanNickname(d.nickname), avatar: R.validTraits(d.avatar), joined: R.isoOk(d.joined) ? d.joined : '',
       hid: R.validHid(d.hid) ? d.hid : '', home: R.cleanHome(d.home), priorities: R.cleanPriorities(d.priorities),
       bases: R.arr(d.bases).map(function (b) { return R.str(b, 60); }).filter(function (b) { return /^[a-z0-9-]{1,60}$/.test(b); }).slice(0, 12),
-      overlays: R.cleanOverlays(d.overlays), ovSet: d.ovSet === true || R.arr(d.overlays).length > 0
+      overlays: R.cleanOverlays(d.overlays), ovSet: d.ovSet === true || R.arr(d.overlays).length > 0,
+      updated: R.validStamp(d.updated) ? d.updated : ''
     };
   };
   R.wantedKeys = function (profile) {
@@ -1960,6 +1845,7 @@ var RFH = (function () {
     Object.keys(p.priorities).forEach(function (k) { pr[k] = [p.priorities[k].want ? 1 : 0, p.priorities[k].p == null ? -1 : p.priorities[k].p]; });
     var a = p.avatar, av = [a.skin, a.hairStyle, a.hairColor, a.facialHair, a.glasses, a.headwear, a.eyes, a.brows, a.expression];
     var c = { v: 1, t: 'h', id: p.hid, n: p.nickname, a: av, p: pr, c: R.isoOk(today) ? today : '' };
+    if (p.updated) c.u = p.updated;
     if (p.home) c.h = [p.home.label, p.home.lat, p.home.lon];
     return c;
   };
@@ -1967,7 +1853,7 @@ var RFH = (function () {
   var AV_KEYS = ['skin', 'hairStyle', 'hairColor', 'facialHair', 'glasses', 'headwear', 'eyes', 'brows', 'expression'];
   function hunterFromCard(c) {
     if (!c || typeof c !== 'object' || Array.isArray(c)) return { error: 'That card is not readable.' };
-    var allowed = { v: 1, t: 1, id: 1, n: 1, a: 1, p: 1, h: 1, c: 1 };
+    var allowed = { v: 1, t: 1, id: 1, n: 1, a: 1, p: 1, h: 1, c: 1, u: 1 };
     var extra = Object.keys(c).filter(function (k) { return !allowed[k]; });
     if (extra.length) return { error: 'That card has fields this app doesn’t accept.' };
     if (c.v !== 1 || c.t !== 'h') return { error: 'That isn’t a hunter card from this app.' };
@@ -1992,7 +1878,8 @@ var RFH = (function () {
       home = R.cleanHome({ label: c.h[0], lat: c.h[1], lon: c.h[2] });
       if (!home) return { error: 'That card’s home base is outside Alberta or not valid.' };
     }
-    return { hunter: { id: c.id, hid: c.id, nickname: nick, avatar: vt, priorities: pr, home: home, created: R.isoOk(c.c) ? c.c : '' } };
+    if (c.u != null && !R.validStamp(c.u)) return { error: 'That card\u2019s date is not valid.' };
+    return { hunter: { id: c.id, hid: c.id, nickname: nick, avatar: vt, priorities: pr, home: home, created: R.isoOk(c.c) ? c.c : '', updated: c.u || '' } };
   }
   /** -> {ok:true, kind:'hunter', hunter} | {ok:true, kind:'group', group, hunters} | {ok:false, error} */
   R.decodeCard = function (text) {
@@ -2024,6 +1911,47 @@ var RFH = (function () {
     var id = R.str(g.id, 40), name = R.cleanNickname(g.name);
     if (!/^[A-Za-z0-9_-]{4,40}$/.test(id) || !name) return null;
     return { id: id, name: name, note: R.str(g.note, 300), memberIds: R.arr(g.memberIds).map(function (x) { return R.str(x, 60); }).filter(function (x) { return /^[A-Za-z0-9_:-]{1,60}$/.test(x); }).slice(0, 30) };
+  };
+  /* ================= the Robinson Family roster ================= */
+  R.ROSTER = ['Eric', 'Jeff', 'Bella', 'Ben', 'Isabella'];   // first names only; Eric is the admin
+  R.ROSTER_ADMIN = 'Eric';
+  R.FAMILY_GROUP_ID = 'robinson-family';
+  R.FAMILY_GROUP_NAME = 'Robinson Family';
+  /** nickname -> roster slot by its FIRST WORD, case-insensitive and exact ("ben r." -> Ben; "Benny" -> none; "Bella" never matches Isabella) */
+  R.rosterSlot = function (nickname) {
+    var first = String(nickname == null ? '' : nickname).replace(/\s+/g, ' ').trim().split(' ')[0] || '';
+    first = first.replace(/[^A-Za-z\u00c0-\u024f'-]+$/, '').replace(/^[^A-Za-z\u00c0-\u024f]+/, '').toLowerCase();
+    if (!first) return null;
+    for (var i = 0; i < R.ROSTER.length; i++) if (R.ROSTER[i].toLowerCase() === first) return R.ROSTER[i];
+    return null;
+  };
+  R.slotId = function (name) { return 'slot:' + String(name).toLowerCase(); };
+  R.isAdminName = function (nickname) { return R.rosterSlot(nickname) === R.ROSTER_ADMIN; };
+  /** the built-in group: always Eric + the four roster slots, plus any extras the admin added */
+  R.familyGroup = function (stored) {
+    var ids = R.ROSTER.map(R.slotId);
+    var extras = R.arr(stored && stored.memberIds).filter(function (id) { return ids.indexOf(id) < 0; });
+    return { id: R.FAMILY_GROUP_ID, name: R.FAMILY_GROUP_NAME, note: '', memberIds: ids.concat(extras), builtin: true };
+  };
+  /** admin-only decision (not a security boundary on the open link): Eric by name, plus owner/editor on the shared backend */
+  R.canManageGroups = function (o) {
+    o = o || {};
+    if (!R.isAdminName(o.nickname)) return false;
+    return o.kind === 'artifact' ? o.platformAdmin === true : true;
+  };
+  R.hunterStamp = function (h) { return h ? String(h.updated || h.created || '') : ''; };
+  /**
+   * What to do with an incoming roster card. ctx.mySlot: the roster slot of the person using this device.
+   * -> 'self' (never overwrite my own profile) | 'add' | 'update' | 'older' (keep the newer data already here) | 'same'
+   */
+  R.cardDecision = function (existing, incoming, ctx) {
+    var slot = R.rosterSlot(incoming && incoming.nickname);
+    if (slot && ctx && ctx.mySlot === slot) return 'self';
+    if (!existing) return 'add';
+    var a = R.hunterStamp(existing), b = R.hunterStamp(incoming);
+    if (b > a) return 'update';
+    if (b < a) return 'older';
+    return R.hunterDiff(existing, incoming).length ? 'update' : 'same';
   };
   /** what changed between two versions of the same hunter (for "updated" messages) */
   R.hunterDiff = function (a, b) {
@@ -2322,26 +2250,20 @@ var RFH = (function () {
   var STOP = { the: 1, and: 1, for: 1, are: 1, with: 1, what: 1, where: 1, how: 1, can: 1, does: 1, this: 1, that: 1, from: 1, about: 1, near: 1, any: 1, into: 1, our: 1, you: 1, your: 1, who: 1, when: 1, is: 1, in: 1, of: 1, to: 1, a: 1, an: 1, on: 1, do: 1, i: 1, we: 1, me: 1, it: 1 };
   R.buildCorpus = function (d) {
     var c = [];
-    function add(kind, it, extra) {
+    function add(kind, it) {
       if (!it) return;
       var o = { kind: kind, title: R.str(it.title || it.name, 200), text: R.str(it.text || it.rules || '', 2000), wmus: it.wmus || [], year: it.year || null,
         source: it.source || null, badge: it.badge || null };
-      Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
       if (o.title || o.text) c.push(o);
     }
     var rs = d.research || {};
     R.arr(rs.intel).forEach(function (i) { add('intel', { title: (i.area || '') + (i.kind ? ' (' + i.kind + ')' : ''), text: i.text, wmus: i.wmus, year: i.year, source: i.source, badge: i.badge }); });
-    R.arr(rs.publicAccess).forEach(function (p) { add('public access', { title: p.name + (p.type ? ' — ' + p.type : ''), text: [p.rules, p.town ? 'Nearest town: ' + p.town : ''].filter(Boolean).join(' '), wmus: p.wmus, source: p.source }); });
-    ['prioritySystem', 'ruleChanges', 'keyDates', 'law', 'otherRoutes', 'etiquette'].forEach(function (k) { R.arr(rs[k]).forEach(function (i) { add('rules', i); }); });
-    if (rs.lease) add('land access', { title: 'Grazing lease access lookup', text: rs.lease.steps.concat(rs.lease.rules).join(' '), source: rs.lease.url || rs.lease.source });
-    R.arr(rs.countyMaps).forEach(function (m) { add('county map', { title: m.municipality + ' ownership map', text: [m.map, m.price, m.phone ? 'Office phone ' + m.phone : ''].filter(Boolean).join('. '), source: m.url || m.source }); });
-    var rl = d.relm || {};
-    ['fees', 'dates', 'undersubscribed', 'allocations', 'priorityRules', 'other'].forEach(function (k) { R.arr(rl[k]).forEach(function (i) { add('AlbertaRELM', i); }); });
+    R.arr(rs.publicAccess).forEach(function (p) { add('public access', { title: p.name + (p.type ? ' \u2014 ' + p.type : ''), text: [p.rules, p.town ? 'Nearest town: ' + p.town : ''].filter(Boolean).join(' '), wmus: p.wmus, source: p.source }); });
+    R.arr(rs.prioritySystem).forEach(function (i) { add('priority rules', i); });
     var ih = d.ihunter || {};
     R.arr(ih.facts).forEach(function (f) { add('iHunter (reported)', f); });
     R.arr(ih.layers).forEach(function (l) { add('iHunter layer (reported)', { title: l.name, text: l.shows + (l.access ? ' Access: ' + l.access + '.' : ''), source: l.source, badge: 'reported' }); });
     if (ih.summary) add('iHunter (reported)', { title: 'iHunter app', text: ih.summary, badge: 'reported' });
-    R.arr(d.notes).forEach(function (n) { add('family note', { title: (n.kindLabel || n.kind || 'note') + (n.unit ? ' — WMU ' + n.unit : ''), text: n.text, wmus: n.unit ? [n.unit] : [], year: n.date ? R.int(n.date.slice(0, 4)) : null, badge: 'family' }, { date: n.date || null }); });
     return c;
   };
   R.searchKnowledge = function (corpus, q, limit) {
@@ -2382,43 +2304,6 @@ var RFH = (function () {
     }
   };
 
-  /* ================= notes + vault records ================= */
-  R.NOTE_KINDS = [['sighting', 'Sighting'], ['access', 'Access'], ['tip', 'Tip'], ['draw', 'Draw result'], ['other', 'Other']];
-  R.noteKindLabel = function (k) { for (var i = 0; i < R.NOTE_KINDS.length; i++) if (R.NOTE_KINDS[i][0] === k) return R.NOTE_KINDS[i][1]; return 'Other'; };
-  R.validateNote = function (v) {
-    var e = {}, text = R.str(v && v.text, 4000).trim();
-    if (!text) e.text = 'Write the note first.';
-    else if (text.length > 2000) e.text = 'Keep it under 2,000 characters (' + text.length + ' now).';
-    if (v && v.date && !isoOk(v.date)) e.date = 'Use a real date, or leave it blank.';
-    if (v && v.unit && !R.wmuCode(v.unit)) e.unit = 'Pick a unit from the list.';
-    return { ok: !Object.keys(e).length, errors: e };
-  };
-  R.noteDoc = function (v, uid, nowIso, prev) {
-    var kinds = R.NOTE_KINDS.map(function (k) { return k[0]; });
-    return {
-      v: 1, text: R.str(v.text, 2000).trim(), unit: R.wmuCode(v.unit) || '', species: R.canonSpecies(v.species) || '',
-      kind: kinds.indexOf(v.kind) >= 0 ? v.kind : 'other', date: isoOk(v.date) ? v.date : '',
-      author: prev && prev.author ? prev.author : (uid || ''), createdAt: prev && prev.createdAt ? prev.createdAt : nowIso, updatedAt: nowIso,
-      editedBy: prev ? (uid || '') : ''
-    };
-  };
-  R.normNote = function (id, d) {
-    if (!d || typeof d !== 'object') return null;
-    var text = R.str(d.text, 2000);
-    if (!text) return null;
-    return { id: R.str(id, 200), text: text, unit: R.wmuCode(d.unit) || '', species: R.canonSpecies(d.species) || '', kind: R.str(d.kind, 20) || 'other',
-      kindLabel: R.noteKindLabel(R.str(d.kind, 20)), date: isoOk(d.date) ? d.date : '', author: R.str(d.author, 200), editedBy: R.str(d.editedBy, 200),
-      createdAt: R.str(d.createdAt, 40), updatedAt: R.str(d.updatedAt, 40) };
-  };
-  R.CONTACT_STATUS = [['not-asked', 'Not asked'], ['asked', 'Asked, waiting'], ['yes', 'Yes'], ['no', 'No'], ['callback', 'Call back']];
-  R.normContact = function (o) {
-    o = o && typeof o === 'object' ? o : {};
-    var st = R.CONTACT_STATUS.map(function (s) { return s[0]; });
-    return { name: R.str(o.name, 120).trim(), phone: R.str(o.phone, 40).trim(), land: R.str(o.land, 300).trim(), unit: R.wmuCode(o.unit) || '',
-      status: st.indexOf(o.status) >= 0 ? o.status : 'not-asked', species: R.str(o.species, 200).trim(), conditions: R.str(o.conditions, 600).trim(),
-      last: isoOk(o.last) ? o.last : '', notes: R.str(o.notes, 2000).trim() };
-  };
-
   /* ================= crypto envelopes (WebCrypto passed in) ================= */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   R.b64 = function (bytes) {
@@ -2435,45 +2320,6 @@ var RFH = (function () {
     return new Uint8Array(out);
   };
   function utf8(s) { return new TextEncoder().encode(String(s)); }
-  R.KDF_ITERATIONS = 250000;
-  R.deriveAesKey = function (subtle, secret, salt, iterations) {
-    return subtle.importKey('raw', utf8(secret), 'PBKDF2', false, ['deriveKey']).then(function (base) {
-      return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
-  };
-  R.seal = function (subtle, key, rand, obj) {
-    var iv = rand(12);
-    return subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, utf8(JSON.stringify(obj))).then(function (ct) { return { v: 1, iv: R.b64(iv), ct: R.b64(new Uint8Array(ct)) }; });
-  };
-  R.unseal = function (subtle, key, env) {
-    if (!env || !env.iv || !env.ct) return Promise.reject(new Error('bad_envelope'));
-    return subtle.decrypt({ name: 'AES-GCM', iv: R.unb64(env.iv) }, key, R.unb64(env.ct)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
-  };
-  var CHECK = 'rfh-vault-check-v1';
-  R.createVault = function (subtle, rand, passcode, iterations) {
-    var salt = rand(16), it = iterations || R.KDF_ITERATIONS;
-    return R.deriveAesKey(subtle, passcode, salt, it).then(function (key) {
-      return R.seal(subtle, key, rand, { check: CHECK }).then(function (chk) {
-        return { key: key, meta: { v: 1, kdf: 'PBKDF2-SHA-256', iterations: it, salt: R.b64(salt), check: chk } };
-      });
-    });
-  };
-  R.openVault = function (subtle, meta, passcode) {
-    if (!meta || !meta.salt || !meta.check) return Promise.reject(new Error('no_vault'));
-    return R.deriveAesKey(subtle, passcode, R.unb64(meta.salt), R.int(meta.iterations) || R.KDF_ITERATIONS).then(function (key) {
-      return R.unseal(subtle, key, meta.check).then(function (o) {
-        if (!o || o.check !== CHECK) throw new Error('wrong_passcode');
-        return key;
-      }, function () { throw new Error('wrong_passcode'); });
-    });
-  };
-  R.validatePasscode = function (a, b) {
-    var e = {};
-    if (String(a || '').length < 8) e.pass = 'Use at least 8 characters.';
-    if (a !== b) e.confirm = 'The two entries don’t match.';
-    return { ok: !Object.keys(e).length, errors: e };
-  };
-
   /* ================= app sign-in (personal password) ================= */
   R.PW_ITERATIONS = 210000;
   R.hashPassword = function (subtle, password, salt, iterations) {
@@ -2719,7 +2565,7 @@ globalThis.RFH = RFH;
   function debounce(fn, ms) { var t; return function () { var a = arguments, me = this; clearTimeout(t); t = setTimeout(function () { fn.apply(me, a); }, ms); }; }
 
   /* ---------- per-viewer conveniences (localStorage, always guarded) ---------- */
-  var K = { account: 'rfh.v1.account', member: 'rfh.v1.member', session: 'rfh.v1.session', notes: 'rfh.v1.notes', prefs: 'rfh.v1.prefs', places: 'rfh.v1.places', theme: 'rfh.v1.theme', cards: 'rfh.v1.cards', groups: 'rfh.v1.groups' };
+  var K = { account: 'rfh.v1.account', member: 'rfh.v1.member', session: 'rfh.v1.session', prefs: 'rfh.v1.prefs', places: 'rfh.v1.places', theme: 'rfh.v1.theme', cards: 'rfh.v1.cards', groups: 'rfh.v1.groups' };
   var LS = {
     get: function (k, def) { try { var v = window.localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
     set: function (k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -2732,13 +2578,11 @@ globalThis.RFH = RFH;
   /* =====================================================================
      BACKEND ADAPTER — the ONLY place that touches identity, storage or AI.
      Interface (both implementations):
-       kind, features {sharedNotes, localNotes, vault, ask, tools, selfie, roster, sharedProfile}, ready: Promise, onChange(fn)
+       kind, features {ask, tools, selfie, roster, sharedProfile, readPrioritiesImage}, ready: Promise, onChange(fn)
        whoAmI() -> {id|null, shared:boolean}
        account.peekDevice() -> account|null (sync)   account.get() -> {account|null, where}
        account.create(acc) -> {where, refused?}        account.verify(pw, where) -> boolean   account.reset(acc, where)
        members.subscribe(cb(list)) -> unsubscribe      members.saveMine(doc) -> {where}       members.names(ids) -> {id:name}
-       notes.subscribe(cb(list, meta), onError) -> unsubscribe   notes.add(doc, id?) -> id   notes.update(id, doc)   notes.remove(id)
-       vault.getMeta() vault.setMeta(meta) vault.subscribe(cb({meta, items})) vault.add(env, id?) vault.update(id, env) vault.remove(id) vault.reset()
        ai.ask(turns, {tools, onText, signal}) -> {text, truncated}     ai.describeSelfie(file, {signal}) -> {traits}|{error}
        ai.readPriorities(file, {signal, onProgress(pct, label)}) -> {items:[{printed, code, priority}], note?}
          features.readPrioritiesImage: 'claude' (Artifact, Claude vision) | 'ocr' (static site, Tesseract.js on demand) | false
@@ -2802,21 +2646,19 @@ globalThis.RFH = RFH;
   function localCards() {
     function all() { var o = LS.get(K.cards, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
     return {
-      list: function () { var o = all(); return Object.keys(o).map(function (k) { var c = R.decodeCard(o[k]); return c.ok && c.kind === 'hunter' ? Object.assign(c.hunter, { source: 'card' }) : null; }).filter(Boolean); },
-      save: function (hn) { var o = all(); o[hn.id] = R.encodeCard(R.hunterCard({ nickname: hn.nickname, avatar: hn.avatar, hid: hn.id, home: hn.home, priorities: hn.priorities }, hn.created || R.todayISO())); return LS.set(K.cards, o) ? Promise.resolve() : Promise.reject({ code: 'storage' }); },
+      // stored by key: a roster slot ("slot:ben") or the card's hunter id
+      list: function () { var o = all(); return Object.keys(o).map(function (k) { var c = R.decodeCard(o[k]); return c.ok && c.kind === 'hunter' ? Object.assign(c.hunter, { id: k, source: 'card' }) : null; }).filter(Boolean); },
+      save: function (hn) { var o = all(); o[hn.id] = R.encodeCard(R.hunterCard({ nickname: hn.nickname, avatar: hn.avatar, hid: R.validHid(hn.hid) ? hn.hid : hn.id, home: hn.home, priorities: hn.priorities, updated: hn.updated }, hn.created || R.todayISO())); return LS.set(K.cards, o) ? Promise.resolve() : Promise.reject({ code: 'storage' }); },
       remove: function (id) { var o = all(); delete o[id]; LS.set(K.cards, o); return Promise.resolve(); }
     };
   }
   function makeLocalBackend() {
-    var noteSubs = [], memberSubs = [];
-    function notesList() { var a = LS.get(K.notes, []); return Array.isArray(a) ? a : []; }
-    function emitNotes() { var l = notesList(); noteSubs.forEach(function (f) { f(l.map(function (n) { return { id: n.id, data: n }; }), { fromCache: false, where: 'device' }); }); }
+    var memberSubs = [];
     function myMember() { var m = LS.get(K.member, null); return m && typeof m === 'object' ? m : null; }
     function emitMembers() { var m = myMember(); memberSubs.forEach(function (f) { f(m ? [{ id: 'device', data: m, isMe: true }] : []); }); }
-    var unavailable = function () { return Promise.reject({ code: 'unavailable', message: 'Needs the shared family version of this page.' }); };
     return {
       kind: 'local', settled: true,
-      features: { sharedNotes: false, localNotes: true, vault: false, ask: false, tools: false, selfie: false, roster: false, sharedProfile: false, readPrioritiesImage: 'ocr' },
+      features: { ask: false, tools: false, selfie: false, roster: false, sharedProfile: false, readPrioritiesImage: 'ocr' },
       ready: Promise.resolve(), onChange: function () {},
       whoAmI: function () { return Promise.resolve({ id: null, shared: false }); },
       account: {
@@ -2832,13 +2674,6 @@ globalThis.RFH = RFH;
         peekMine: function () { return myMember(); },
         names: function () { return Promise.resolve({}); }
       },
-      notes: {
-        subscribe: function (cb) { noteSubs.push(cb); setTimeout(emitNotes, 0); return function () { noteSubs = noteSubs.filter(function (f) { return f !== cb; }); }; },
-        add: function (doc, id) { var l = notesList(); id = id || newId('n'); var d = Object.assign({}, doc, { id: id }); l = l.filter(function (n) { return n.id !== id; }); l.push(d); if (!LS.set(K.notes, l)) return Promise.reject({ code: 'storage' }); emitNotes(); return Promise.resolve(id); },
-        update: function (id, doc) { return this.add(doc, id); },
-        remove: function (id) { LS.set(K.notes, notesList().filter(function (n) { return n.id !== id; })); emitNotes(); return Promise.resolve(); }
-      },
-      vault: { getMeta: unavailable, setMeta: unavailable, subscribe: function () { return function () {}; }, add: unavailable, update: unavailable, remove: unavailable, reset: unavailable },
       ai: { ask: function () { return Promise.reject({ code: 'not_available' }); }, describeSelfie: function () { return Promise.reject({ code: 'not_available' }); }, readPriorities: ocrPriorities },
       cards: localCards(),
       groups: (function () {
@@ -2861,7 +2696,7 @@ globalThis.RFH = RFH;
     function use(name) { try { return Promise.resolve(window.claude.use(name)).then(function (x) { return x || null; }, function () { return null; }); } catch (e) { return Promise.resolve(null); } }
     var B = {
       kind: 'artifact', local: local,
-      features: { sharedNotes: false, localNotes: true, vault: false, ask: false, tools: false, selfie: false, roster: false, sharedProfile: false },
+      features: { ask: false, tools: false, selfie: false, roster: false, sharedProfile: false },
       onChange: function (fn) { changeFns.push(fn); }
     };
     function changed() { B.settled = true; changeFns.forEach(function (f) { try { f(); } catch (e) { /* keep going */ } }); }
@@ -2877,8 +2712,8 @@ globalThis.RFH = RFH;
     }).then(function (r) {
       uid = r[0] || null; canWrite = r[1]; canEdit = !!r[2]; limits = r[3];
       var f = B.features;
-      f.sharedNotes = !!cap.db; f.roster = !!cap.db; f.sharedProfile = !!(cap.db && uid);
-      f.vault = !!(cap.db && SUBTLE); f.ask = !!cap.sample; f.tools = !!(limits && limits.tools); f.selfie = !!(cap.sample && limits && limits.images);
+      f.roster = !!cap.db; f.sharedProfile = !!(cap.db && uid);
+      f.ask = !!cap.sample; f.tools = !!(limits && limits.tools); f.selfie = !!(cap.sample && limits && limits.images);
       f.readPrioritiesImage = cap.sample && limits && limits.images ? 'claude' : false;   // the CDN OCR path is blocked by CSP inside claude.ai
       changed();
     }, function () { changed(); });
@@ -2935,58 +2770,6 @@ globalThis.RFH = RFH;
         return B.ready.then(function () {
           if (!cap.user || !ids.length) return {};
           return cap.user.profiles(ids).then(function (ps) { var o = {}; Object.keys(ps || {}).forEach(function (k) { o[k] = (ps[k] && ps[k].name) || ''; }); return o; }, function () { return {}; });
-        });
-      }
-    };
-    B.notes = {
-      subscribe: function (cb, onErr) {
-        var unsub = null, dead = false;
-        B.ready.then(function () {
-          if (dead) return;
-          if (!cap.db) { unsub = local.notes.subscribe(cb); return; }
-          unsub = cap.db.collection('notes').orderBy('createdAt', 'desc').limit(1000).onSnapshot(function (snap) {
-            cb(snap.docs.map(function (d) { return { id: d.id, data: d.data() }; }), { fromCache: !!(snap.metadata && snap.metadata.fromCache), where: 'shared' });
-          }, function (e) { if (onErr) onErr(e || { code: 'unavailable' }); });
-        });
-        return function () { dead = true; if (unsub) unsub(); };
-      },
-      add: function (doc, id) {
-        return B.ready.then(function () {
-          if (!cap.db) return local.notes.add(doc, id);
-          var ref = id ? cap.db.collection('notes').doc(id) : cap.db.collection('notes').doc();
-          return ref.set(doc).then(function () { return ref.id; });
-        });
-      },
-      update: function (id, doc) { return B.ready.then(function () { return cap.db ? cap.db.collection('notes').doc(id).set(doc) : local.notes.update(id, doc); }); },
-      remove: function (id) { return B.ready.then(function () { return cap.db ? cap.db.collection('notes').doc(id).delete() : local.notes.remove(id); }); }
-    };
-    function needDb() { if (!cap.db) throw { code: 'unavailable' }; }
-    B.vault = {
-      getMeta: function () { return B.ready.then(function () { needDb(); return cap.db.doc('vault/meta').get().then(function (s) { return s.exists ? s.data() : null; }); }); },
-      setMeta: function (meta) { return B.ready.then(function () { needDb(); return cap.db.doc('vault/meta').set(meta); }); },
-      subscribe: function (cb, onErr) {
-        var unsub = null, dead = false;
-        B.ready.then(function () {
-          if (dead || !cap.db) return;
-          unsub = cap.db.collection('vault').onSnapshot(function (snap) {
-            var meta = null, items = [];
-            snap.docs.forEach(function (d) { if (d.id === 'meta') meta = d.data(); else items.push({ id: d.id, env: d.data() }); });
-            cb({ meta: meta, items: items, fromCache: !!(snap.metadata && snap.metadata.fromCache) });
-          }, function (e) { if (onErr) onErr(e); });
-        });
-        return function () { dead = true; if (unsub) unsub(); };
-      },
-      add: function (env, id) { return B.ready.then(function () { needDb(); var ref = cap.db.collection('vault').doc(id || newId('c')); return ref.set(env).then(function () { return ref.id; }); }); },
-      update: function (id, env) { return B.ready.then(function () { needDb(); return cap.db.collection('vault').doc(id).set(env); }); },
-      remove: function (id) { return B.ready.then(function () { needDb(); return cap.db.collection('vault').doc(id).delete(); }); },
-      reset: function () {
-        return B.ready.then(function () {
-          needDb();
-          return cap.db.collection('vault').get().then(function (snap) {
-            var chain = Promise.resolve();
-            snap.docs.forEach(function (d) { if (d.id !== 'meta') chain = chain.then(function () { return cap.db.collection('vault').doc(d.id).delete(); }); });
-            return chain.then(function () { return cap.db.doc('vault/meta').delete(); });
-          });
         });
       }
     };
@@ -3061,6 +2844,7 @@ globalThis.RFH = RFH;
     var p = profile();
     if (!p.hid) p.hid = 'h' + R.b64url(rand(9));
     if (!p.joined) p.joined = R.todayISO();
+    p.updated = new Date().toISOString();
     return Backend.members.saveMine(JSON.parse(JSON.stringify(p))).catch(function () { toast('Couldn’t save your settings just now.'); });
   }
   function setProfile(patch, now) {
@@ -3092,15 +2876,25 @@ globalThis.RFH = RFH;
   function minDistOn(w) { var best = null; basesOn().forEach(function (b) { var d = distFor(b)[w]; if (d != null && (best == null || d < best)) best = d; }); return best; }
 
   /* ---------- hunters (members on the shared backend + cards on this device) and groups ---------- */
+  /** everyone known here, keyed by roster slot ("slot:ben") for the family and by hunter id otherwise; roster first, in roster order */
   function hunters() {
+    var all = {};
+    Object.keys(S.cards).forEach(function (k) { all[k] = S.cards[k]; });
+    Object.keys(S.members).forEach(function (k) {
+      var m = S.members[k], sl = R.rosterSlot(m.nickname), id = sl ? R.slotId(sl) : (m.hid || k);
+      if (sl && all[id] && R.hunterStamp(all[id]) > R.hunterStamp(m)) return;   // newer data wins per person
+      m.id = id; all[id] = m;
+    });
+    var me = profile(), msl = R.rosterSlot(me.nickname), meId = msl ? R.slotId(msl) : (me.hid || 'me');
+    all[meId] = { id: meId, hid: me.hid, nickname: me.nickname || 'Me', avatar: me.avatar, home: me.home, priorities: me.priorities, isMe: true, source: 'me', updated: me.updated };
     var out = {};
-    Object.keys(S.cards).forEach(function (k) { out[k] = S.cards[k]; });
-    Object.keys(S.members).forEach(function (k) { var m = S.members[k]; out[m.hid || k] = m; });
-    var me = profile();
-    var meId = me.hid || 'me';
-    out[meId] = { id: meId, hid: me.hid, nickname: me.nickname || 'Me', avatar: me.avatar, home: me.home, priorities: me.priorities, isMe: true, source: 'me' };
+    R.ROSTER.forEach(function (n) { var id = R.slotId(n); if (all[id]) out[id] = all[id]; });
+    Object.keys(all).forEach(function (k) { if (!out[k]) out[k] = all[k]; });
     return out;
   }
+  function mySlot() { return R.rosterSlot(profile().nickname); }
+  function ensureFamilyGroup() { S.groups[R.FAMILY_GROUP_ID] = R.familyGroup(S.groups[R.FAMILY_GROUP_ID]); }
+  function groupIdsOrdered() { return [R.FAMILY_GROUP_ID].concat(Object.keys(S.groups).filter(function (k) { return k !== R.FAMILY_GROUP_ID; })).filter(function (k) { return S.groups[k]; }); }
   function overlayCtx() {
     var hs = hunters(), gs = {};
     Object.keys(S.groups).forEach(function (k) { gs[k] = S.groups[k]; });
@@ -3140,7 +2934,6 @@ globalThis.RFH = RFH;
   function intelFor(w) {
     var a = (D.research.intelByUnit[w] || []).slice();
     D.ihunter.facts.forEach(function (f) { if (f.wmus.indexOf(w) >= 0) a.push({ text: f.text, kind: f.title, badge: 'reported', source: f.source, year: f.year }); });
-    S.notes.forEach(function (n) { if (n.unit === w) a.push({ text: n.text, kind: 'family note', badge: 'family', year: n.date ? R.int(n.date.slice(0, 4)) : null }); });
     a.sort(function (x, y) { return (y.year || 0) - (x.year || 0); });
     return a[0] || null;
   }
@@ -3175,14 +2968,13 @@ globalThis.RFH = RFH;
       clear(list);
       var items = Backend.kind === 'artifact' ? [
         'Only people the owner shares this page with can open it.',
-        'Viewers can read everything here except the landowner contacts, which also need the family passcode.',
-        'Adding notes or contacts needs Contributor or Editor access — ask the owner.',
-        'Ask uses each person’s own Claude account.',
-        'Places you add as “hunting from” stay in your own browser and are never shared.'
+        'Everyone\u2019s priorities and avatar are shared with the family here; Eric (the admin) decides the groups.',
+        'Ask uses each person\u2019s own Claude account.',
+        'Places you add as bases stay in your own browser; only your home-base town is saved with your profile.'
       ] : [
-        'This is the public copy of the planner: the map, draws, top options, rules, land-access routes and housing search all work here.',
-        'Your profile and notes stay on this device only.',
-        'Shared family notes, the landowner-contacts vault and Ask live in the family version of this page on claude.ai.'
+        'This is the open copy of the planner: the map, odds, Where can I hunt, unit details and housing search all work here.',
+        'Your profile stays on this device. Share cards to see each other\u2019s priorities; Eric (the admin) can also fill in and share the whole family.',
+        'Ask lives in the family version of this page on claude.ai.'
       ];
       items.forEach(function (t) { list.appendChild(h('li', null, t)); });
     }
@@ -3467,9 +3259,9 @@ globalThis.RFH = RFH;
     try {
       await setProfile({ nickname: nick, avatar: R.validTraits(G.traits), joined: profile().joined || R.todayISO() }, true);
       var r = { where: Backend.features.sharedProfile ? 'shared' : 'device' };
-      if (!G.editing) { enterApp(G.source, true); if (!hasPriorities()) setTimeout(function () { toast('Next: tap \u201cAdd Your Priority Access\u201d to tick what you\u2019d like to hunt.'); }, 400); }
+      if (!G.editing) { enterApp(G.source, true); if (R.rosterSlot(nick)) toast('You\u2019re in the Robinson Family.'); if (!hasPriorities()) setTimeout(function () { toast((R.rosterSlot(nick) ? 'You\u2019re in the Robinson Family. ' : '') + 'Next: tap \u201cAdd Your Priority Access\u201d to tick what you\u2019d like to hunt.'); }, 400); }
       else { showGate(false); toast(r.where === 'shared' ? 'Profile saved.' : 'Profile saved on this device.'); }
-      G.editing = false; renderMe(); renderNotes();
+      G.editing = false; renderMe();
     } catch (e) { $('tweakErr').textContent = 'Couldn’t save your profile. Try again.'; }
     finally { $('tweakSave').disabled = false; $('tweakBusy').hidden = true; }
   }
@@ -3485,7 +3277,7 @@ globalThis.RFH = RFH;
         if (x.isMe && Backend.features.sharedProfile && !S.sharedLoaded) { S.sharedLoaded = true; var keepHid = profile().hid; S.profile = R.cleanProfile(x.data || {}); if (!S.profile.hid) S.profile.hid = keepHid; setTimeout(refreshAll, 0); }
         if (!x.isMe) m[c.id] = c; else S.meMember = c;
       });
-      S.members = m; renderRoster(); renderMe(); renderNotes();
+      S.members = m; renderRoster(); renderMe(); refreshSoon();
       if (G.step === 'stepSignin' && !$('gate').hidden) { var me = myMemberDoc(); clear($('siAvatar')).appendChild(avatarNode(me ? me.avatar : R.AVATAR_DEFAULT, 132)); }
     });
     Backend.onChange(function () { if (G.step === 'stepTweak') $('tweakToSelfie').hidden = !Backend.features.selfie; setHowText(); });
@@ -4016,8 +3808,8 @@ globalThis.RFH = RFH;
     sel.value = chip ? chip.key : (mine[0] || '13');
     var who = clear($('ovWho')), hs = hunters();
     who.appendChild(h('option', { value: 'me' }, 'Me'));
+    groupIdsOrdered().forEach(function (k) { who.appendChild(h('option', { value: 'g:' + k }, 'Group: ' + S.groups[k].name)); });
     Object.keys(hs).forEach(function (k) { if (!hs[k].isMe) who.appendChild(h('option', { value: 'h:' + k }, hs[k].nickname)); });
-    Object.keys(S.groups).forEach(function (k) { who.appendChild(h('option', { value: 'g:' + k }, 'Group: ' + S.groups[k].name)); });
     who.appendChild(h('option', { value: 'custom' }, 'Custom priority'));
     who.value = chip ? chip.who : 'me'; if (who.value === '') who.value = 'me';
     $('ovP').value = String(chip && chip.who === 'custom' ? chip.p : 0);
@@ -4173,12 +3965,15 @@ globalThis.RFH = RFH;
   /* =====================================================================
      PRIORITY ACCESS SHEET
      ===================================================================== */
-  var PA = { draft: null, last: null, home: null };
-  function openPA() {
+  var PA = { draft: null, last: null, home: null, target: null };
+  /** open the sheet for me, or (admin only) for a roster slot on this device: openPA('Ben') */
+  function openPA(target) {
     PA.last = document.activeElement;
-    var p = profile();
-    PA.draft = JSON.parse(JSON.stringify(p.priorities));
+    PA.target = typeof target === 'string' && R.ROSTER.indexOf(target) >= 0 && isAdmin() && target !== mySlot() ? target : null;
+    var p = PA.target ? (hunters()[R.slotId(PA.target)] || { priorities: {}, home: null }) : profile();
+    PA.draft = JSON.parse(JSON.stringify(p.priorities || {}));
     PA.home = p.home || null;
+    $('paTitle').textContent = PA.target ? 'Priorities for ' + PA.target : 'Your priority access';
     renderPA(); $('paSheet').hidden = false;
     setTimeout(function () { var f = $('paSheet').querySelector('input[type=checkbox]'); if (f) f.focus(); }, 30);
   }
@@ -4214,7 +4009,7 @@ globalThis.RFH = RFH;
     if (!PA.home) hs.value = homeBaseId();
     var help = clear($('paHelp'));
     var item = D.research.prioritySystem.filter(function (i) { return /albertarelm|relm|look|find|check/i.test(i.title + ' ' + i.text); })[0] || D.research.prioritySystem[0];
-    var grp = D.relm.priorityRules.filter(function (i) { return /group/i.test(i.title); })[0];
+    var grp = D.research.prioritySystem.filter(function (i) { return /group/i.test(i.title + ' ' + i.text); })[0];
     help.appendChild(h('p', null, 'Your priority is per draw type (for example antlered mule deer), not per unit. It rises by one each year you apply for that draw and aren’t drawn, and drops to zero when you’re drawn.'));
     if (item) help.appendChild(h('p', { class: 'small' }, item.text.slice(0, 400), item.source ? [' ', linkTo(item.source, 'Source')] : null));
     help.appendChild(h('p', { class: 'small' }, 'Find your current priorities by signing in to your AlbertaRELM account and opening your draw priorities.'));
@@ -4235,6 +4030,16 @@ globalThis.RFH = RFH;
     $('paSave').addEventListener('click', function () {
       var pr = R.cleanPriorities(PA.draft), p = profile();
       var home = PA.home || homeFromOrigin(originById($('paHome').value));
+      if (PA.target) {
+        // the admin fills a family slot on this device; it travels to the others with the family card
+        var id = R.slotId(PA.target), prev = hunters()[id];
+        var hn = { id: id, hid: prev && R.validHid(prev.hid) ? prev.hid : 'h' + R.b64url(rand(9)), nickname: prev && prev.nickname ? prev.nickname : PA.target,
+          avatar: prev ? prev.avatar : R.AVATAR_DEFAULT, home: home, priorities: pr, created: R.todayISO(), updated: new Date().toISOString(), source: 'card' };
+        S.cards[id] = hn; Backend.cards.save(hn);
+        var who = PA.target; closePA(); refreshAll();
+        toast('Saved ' + who + '\u2019s priorities on this device. Share the family card to send them.');
+        return;
+      }
       var before = R.wantedKeys(p), after = Object.keys(pr).filter(function (k) { return pr[k].want; });
       var ovs = overlays().filter(function (c) { return !c.example; });
       after.forEach(function (k) { if (before.indexOf(k) < 0 && !ovs.some(function (c) { return c.key === k && c.who === 'me'; })) ovs.push({ id: 'ov-' + k + '-me', key: k, who: 'me', p: null, on: true }); });
@@ -4265,7 +4070,7 @@ globalThis.RFH = RFH;
   function mapPx(x, y) { var p = toScreen(x, y); return [(p[0] - M.offX) / M.u, (p[1] - M.offY) / M.u]; }
   function popWhoOptions() {
     var out = [{ id: 'me', label: 'Me' }];
-    Object.keys(S.groups).forEach(function (k) { out.push({ id: 'g:' + k, label: S.groups[k].name }); });
+    groupIdsOrdered().forEach(function (k) { out.push({ id: 'g:' + k, label: S.groups[k].name }); });
     return out;
   }
   function openUnitPopup(w, at) {
@@ -4529,18 +4334,6 @@ globalThis.RFH = RFH;
     if (!D.research.present) ps.appendChild(h('p', { class: 'muted small' }, 'Not loaded yet.'));
     else if (!pa.length) ps.appendChild(h('p', { class: 'muted small' }, 'No public-access sites for this unit in the data.'));
     pa.forEach(function (p) { ps.appendChild(h('div', { class: 'intel-item' }, h('b', null, p.name), p.type ? h('span', { class: 'small muted' }, ' · ' + p.type) : null, p.sizeHa ? h('span', { class: 'small muted' }, ' · ' + Math.round(p.sizeHa).toLocaleString('en-CA') + ' ha') : null, p.town ? h('div', { class: 'small' }, 'Nearest town: ' + p.town) : null, p.rules ? h('p', { class: 'small', style: 'margin:4px 0 0' }, p.rules) : null, p.source ? h('div', null, linkTo(p.source)) : null)); });
-    // land access route
-    var la = sect('Getting onto private land here', 'u-land'); body.appendChild(la);
-    la.appendChild(h('p', { class: 'small' }, 'Ask the landowner or leaseholder before you hunt. On grazing leases, use the province’s lease access lookup; for deeded land, the county ownership map shows who owns each quarter section.'));
-    var row = h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sm', onclick: function () { selectTab('access'); } }, 'Open Land access'));
-    if (D.research.lease && D.research.lease.url) row.appendChild(linkTo(D.research.lease.url, 'Grazing lease lookup'));
-    la.appendChild(row);
-    // family notes on this unit
-    var ns = sect('Family notes on this unit', 'u-notes'); body.appendChild(ns);
-    var mine = S.notes.filter(function (n) { return n.unit === w; });
-    if (!mine.length) ns.appendChild(h('p', { class: 'muted small' }, 'No notes yet for WMU ' + w + '.'));
-    var ul = h('ul', { class: 'list' }); mine.slice(0, 5).forEach(function (n) { ul.appendChild(noteCard(n, true)); }); ns.appendChild(ul);
-    ns.appendChild(h('button', { type: 'button', class: 'btn sm', id: 'unitAddNote', onclick: function () { startNoteFor(w); } }, 'Add a note about WMU ' + w));
   }
 
   function renderHousingTowns() {
@@ -4581,7 +4374,7 @@ globalThis.RFH = RFH;
   /* =====================================================================
      TABS
      ===================================================================== */
-  var TABS = ['where', 'unit', 'family', 'ask', 'notes', 'access', 'rules'];
+  var TABS = ['where', 'unit', 'family', 'ask'];
   function selectTab(name, focus) {
     TABS.forEach(function (t) {
       var on = t === name; $('tab-' + t).setAttribute('aria-selected', String(on)); $('tab-' + t).tabIndex = on ? 0 : -1; $('panel-' + t).hidden = !on;
@@ -4595,7 +4388,7 @@ globalThis.RFH = RFH;
       $('tab-' + t).addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (e.key === 'Home') { e.preventDefault(); selectTab(TABS[0], true); } else if (e.key === 'End') { e.preventDefault(); selectTab(TABS[TABS.length - 1], true); }
-        else if (d) { e.preventDefault(); selectTab(TABS[(i + d + TABS.length) % TABS.length], true); }
+        else if (d) { e.preventDefault(); var vis = TABS.filter(function (x) { return !$('tab-' + x).hidden; }), j = vis.indexOf(t); selectTab(vis[(j + d + vis.length) % vis.length], true); }
       });
     });
   }
@@ -4606,14 +4399,14 @@ globalThis.RFH = RFH;
   var A = { turns: [], ctl: null, busy: false, hidden: false };
   function rulesTurn() {
     return 'You are helping the Robinson family, Alberta resident hunters (some live in Calgary, some at Buck Lake), decide where to apply in the Alberta special-licence draws and plan their hunts. ' +
-      'Answer ONLY from the data this page gives you (tool results or the context below) and the family’s notes. When the data does not cover something, say so plainly instead of guessing. ' +
+      'Answer ONLY from the data this page gives you (tool results or the context below). When the data does not cover something, say so plainly instead of guessing. ' +
       'Always name the year and source of any number (for example “priority 3 needed in the 2025 draw, Government of Alberta draw report”). Distances are straight-line km and drive times are rough estimates — say so. ' +
-      'Mark iHunter-derived facts as reported, not official, and family notes as family notes. The current Alberta Guide to Hunting Regulations and AlbertaRELM are the authority; remind the reader to check them before applying or hunting. ' +
+      'Mark iHunter-derived facts as reported, not official,. The current Alberta Guide to Hunting Regulations and AlbertaRELM are the authority; remind the reader to check them before applying or hunting. ' +
       'Keep answers short and practical: a direct answer first, then up to five bullet points. Use plain text with **bold** and - bullets only.';
   }
   function compactUnit(w) {
     var u = D.meta.units[w]; if (!u) return { error: 'No such WMU in the data: ' + w };
-    var o = { wmu: w, name: u.name, zone: u.zone, distances_straight_line_km: {}, draws: [], general_seasons: [], hunter_success_all_licences: [], intel: [], public_access: [], family_notes: [] };
+    var o = { wmu: w, name: u.name, zone: u.zone, distances_straight_line_km: {}, draws: [], general_seasons: [], hunter_success_all_licences: [], intel: [], public_access: [] };
     origins().forEach(function (or) { var km = distFor(or)[w]; if (km != null) o.distances_straight_line_km[or.label] = Math.round(km); });
     D.draws.licences.forEach(function (l) {
       R.arr(l.unitGroups[w]).forEach(function (gid) {
@@ -4627,7 +4420,6 @@ globalThis.RFH = RFH;
     (D.research.intelByUnit[w] || []).slice(0, 6).forEach(function (i) { o.intel.push({ kind: i.kind, year: i.year, badge: i.badge, text: i.text.slice(0, 400), source: i.source }); });
     D.ihunter.facts.forEach(function (f) { if (f.wmus.indexOf(w) >= 0) o.intel.push({ kind: 'iHunter (reported)', year: f.year, text: f.text.slice(0, 400), source: f.source }); });
     (D.research.publicByUnit[w] || []).slice(0, 5).forEach(function (p) { o.public_access.push({ name: p.name, type: p.type, rules: p.rules.slice(0, 300) }); });
-    S.notes.filter(function (n) { return n.unit === w; }).slice(0, 6).forEach(function (n) { o.family_notes.push({ kind: n.kindLabel, date: n.date || undefined, text: n.text.slice(0, 300) }); });
     return o;
   }
   function findSubject(name) {
@@ -4659,7 +4451,7 @@ globalThis.RFH = RFH;
   function familyOverview() {
     var hs = hunters();
     return { hunters: Object.keys(hs).map(function (k) { var x = hs[k]; return { name: x.nickname + (x.isMe ? ' (me)' : ''), home: x.home ? x.home.label : null, wants: R.wantedKeys(x).filter(function (q) { return D.draws.byKey[q]; }).map(function (q) { return { licence: R.licenceLabel(D.draws.byKey[q]), licence_key: q, priority: x.priorities[q].p == null ? 'not entered' : x.priorities[q].p }; }) }; }),
-      groups: Object.keys(S.groups).map(function (k) { var g = S.groups[k]; return { name: g.name, members: g.memberIds.map(function (id) { return hs[id] ? hs[id].nickname : 'unknown'; }) }; }),
+      groups: groupIdsOrdered().map(function (k) { var g = S.groups[k]; return { name: g.name, members: g.memberIds.map(function (id) { return hs[id] ? hs[id].nickname : 'unknown'; }) }; }),
       rule: 'In a group application the lowest member priority counts.' };
   }
   function cap32(o) { var sz = JSON.stringify(o); if (sz.length < 30000) return o; return { truncated: true, text: sz.slice(0, 29000) }; }
@@ -4673,12 +4465,12 @@ globalThis.RFH = RFH;
       { name: 'unit_details', description: 'Everything the page knows about one WMU: distances, draw results per licence and draw choice for 2024 and 2025, general seasons, hunter success, intel with badges, public access sites, family notes.',
         inputSchema: { type: 'object', properties: { wmu: { type: 'string', description: 'three-digit WMU code, e.g. 332' } }, required: ['wmu'] },
         execute: function (i) { var w = R.wmuCode(i.wmu); if (!w) throw new Error('Give a WMU number like 332.'); return cap32(compactUnit(w)); } },
-      { name: 'search_knowledge', description: 'Keyword search across rules and dates research, the 2026 draw booklet (fees, dates, priority rules), iHunter public info (reported), land-access research and the family notes. Returns up to 8 short items with sources.',
+      { name: 'search_knowledge', description: 'Keyword search across area intel (surveys, restrictions, CWD), public-access sites, how priority works and iHunter public info (reported). Returns up to 8 short items with sources.',
         inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
         execute: function (i) { return cap32(R.searchKnowledge(corpus(), String(i.query || ''), 8)); } }
     ];
   }
-  function corpus() { return R.buildCorpus({ research: D.research, relm: D.relm, ihunter: D.ihunter, notes: S.notes }); }
+  function corpus() { return R.buildCorpus({ research: D.research, ihunter: D.ihunter }); }
   function askContext(q) {
     var v = visibleOverlays()[0];
     var ctx = { selected_unit: S.sel ? compactUnit(S.sel) : null, family: familyOverview(), options: v ? compactOptions((basesOn()[0] || {}).label || '', v.key, '', v.who === 'custom' ? v.p : null, S.maxKm, 8) : null, related: R.searchKnowledge(corpus(), q, 6) };
@@ -4708,21 +4500,19 @@ globalThis.RFH = RFH;
   function askAvailability() {
     var f = Backend.features, msg = '';
     if (A.hidden) msg = 'Ask isn’t available for you here. Everything else on the page still works.';
-    else if (!f.ask) msg = Backend.kind === 'artifact' ? 'Ask is getting ready… if this stays, Claude isn’t available on this view.' : 'Ask needs the family version of this page on claude.ai. The planner, map and notes on this device work here.';
+    else if (!f.ask) msg = 'Ask is getting ready… if this stays, Claude isn’t available on this view.';
+    // the open (static) copy has no Ask at all: hide the tab instead of showing an empty panel
+    $('tab-ask').hidden = Backend.kind !== 'artifact';
+    if ($('tab-ask').hidden && $('tab-ask').getAttribute('aria-selected') === 'true') selectTab('where');
     $('askUnavailable').textContent = msg; $('askUnavailable').hidden = !msg;
     $('askBtn').hidden = !!msg; $('askChips').hidden = !!msg;
   }
   function bindAsk() {
-    var chips = ['Where are my best mule deer options near Buck Lake?', 'How does the priority system work?', 'What do we need to hunt private land here?', 'What do our family notes say about the selected unit?'];
+    var chips = ['Where are my best mule deer options near Buck Lake?', 'How does the priority system work?', 'Where can the Robinson Family all hunt elk next year?', 'What are my odds in the selected unit?'];
     chips.forEach(function (q, i) { $('askChips').appendChild(h('button', { type: 'button', id: 'askChip' + i, onclick: function () { $('askInput').value = q; $('askInput').focus(); } }, q)); });
     askAvailability(); Backend.onChange(askAvailability);
     $('askStop').addEventListener('click', function () { if (A.ctl) A.ctl.abort(); });
     $('askInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('askBtn').click(); } });
-    $('askSaveNote').addEventListener('click', function () {
-      var t = $('askInput').value.trim();
-      if (!t) { $('askStatus').textContent = 'Type the note first.'; $('askInput').focus(); return; }
-      saveNote({ text: t, unit: S.sel || '', species: speciesNow(), kind: 'tip', date: R.todayISO() }).then(function (ok) { if (ok) { $('askInput').value = ''; $('askStatus').textContent = 'Saved as a note' + (S.sel ? ' on WMU ' + S.sel : '') + '.'; } });
-    });
     $('askBtn').addEventListener('click', async function () {
       var q = $('askInput').value.trim();
       if (!q || A.busy) { if (!q) { $('askStatus').textContent = 'Type a question first.'; $('askInput').focus(); } return; }
@@ -4763,342 +4553,8 @@ globalThis.RFH = RFH;
   }
 
   /* =====================================================================
-     NOTES
+     SOURCES
      ===================================================================== */
-  var N = { readOnly: false, editing: null, loaded: false, timer: null, stale: false, names: {} };
-  function notesWhereText() {
-    var f = Backend.features;
-    $('notesWhere').textContent = f.sharedNotes ? 'Shared with everyone this page is shared with. Live: new notes appear as family members add them.' : 'Only on this device. ' + (Backend.kind === 'artifact' ? 'Shared notes need the family database, which isn’t available on this view.' : 'The shared family notes live in the family version of this page on claude.ai.');
-  }
-  function notesStatus(t) { $('notesStatus').textContent = t || ''; $('notesStatus').hidden = !t; }
-  function setReadOnly(on, why) {
-    N.readOnly = on;
-    Array.prototype.forEach.call($('noteForm').elements, function (el) { el.disabled = on; });
-    $('askSaveNote').disabled = on;
-    if (on) notesStatus(why || 'You can read notes. Ask the owner for Contributor access to add them.');
-  }
-  function authorOf(n) {
-    var m = S.members[n.author];
-    if (m && m.nickname) return { name: m.nickname, avatar: m.avatar };
-    if (n.author === 'device') { var me = myMemberDoc(); return { name: me && me.nickname ? me.nickname : 'You', avatar: me ? me.avatar : R.AVATAR_DEFAULT }; }
-    return { name: N.names[n.author] || 'Someone', avatar: null };
-  }
-  function noteCard(n, compact) {
-    var a = authorOf(n);
-    var who = h('span', { class: 'who' }, a.avatar ? avatarNode(a.avatar, 22) : null, a.name);
-    var li = h('li', { class: 'notecard' });
-    li.appendChild(h('div', { class: 'hd' }, who, h('span', { class: 'badge' }, n.kindLabel), n.unit ? h('span', null, 'WMU ' + n.unit) : null, n.species ? h('span', null, R.titleCase(n.species)) : null, n.date ? h('span', { class: 'mono' }, n.date) : null, Backend.features.sharedNotes ? null : h('span', { class: 'badge' }, 'Only on this device')));
-    li.appendChild(h('p', { class: 'txt' }, n.text));
-    if (!compact && !N.readOnly) {
-      li.appendChild(h('div', { class: 'acts' },
-        h('button', { type: 'button', class: 'btn sm', id: 'note-edit-' + n.id, onclick: function () { editNote(n); } }, 'Edit'),
-        h('button', { type: 'button', class: 'btn sm ghost', id: 'note-del-' + n.id, onclick: function () { deleteNote(n); } }, 'Delete')));
-    }
-    return li;
-  }
-  function renderNotes() {
-    var list = $('notesList'); if (!list) return;
-    clear(list);
-    var fu = $('noteFilterUnit').value, fk = $('noteFilterKind').value, ft = R.norm($('noteFilterText').value);
-    if (fu === '@sel') fu = S.sel || '#none';
-    var items = S.notes.filter(function (n) { return (!fu || n.unit === fu) && (!fk || n.kind === fk) && (!ft || R.norm(n.text + ' ' + n.unit + ' ' + n.species).indexOf(ft) >= 0); });
-    items.forEach(function (n) { list.appendChild(noteCard(n)); });
-    var e = clear($('notesEmpty'));
-    e.hidden = !!items.length;
-    if (!items.length) {
-      if (!N.loaded) { e.appendChild(h('p', null, 'Loading notes…')); }
-      else if (S.notes.length) { e.appendChild(h('p', null, 'No notes match these filters.')); }
-      else { e.appendChild(h('h4', null, 'No notes yet')); e.appendChild(h('p', null, 'Add what the family learns: sightings, who gave access where, draw results, road and camp tips. Notes show up on the unit pages and Ask can use them.')); }
-    }
-    var ids = S.notes.map(function (n) { return n.author; }).filter(function (id, i, a) { return id && id !== 'device' && !S.members[id] && a.indexOf(id) === i && !(id in N.names); });
-    if (ids.length) Backend.members.names(ids).then(function (m) { ids.forEach(function (id) { N.names[id] = (m && m[id]) || ''; }); renderNotes(); });
-  }
-  function startNotes() {
-    notesWhereText(); Backend.onChange(notesWhereText);
-    N.timer = setTimeout(function () { if (!N.loaded) { N.stale = true; notesStatus('Notes can’t be reached yet. They’ll appear when the connection returns.'); renderNotes(); } }, 10000);
-    Backend.notes.subscribe(function (list, meta) {
-      S.notes = list.map(function (x) { return R.normNote(x.id, x.data); }).filter(Boolean).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
-      N.loaded = true;
-      if (meta && !meta.fromCache) { clearTimeout(N.timer); if (N.stale) { N.stale = false; if (!N.readOnly) notesStatus(''); } }
-      renderNotes(); if (S.sel) renderUnit();
-    }, function (e) {
-      clearTimeout(N.timer); N.loaded = true;
-      notesStatus(e && e.code === 'revoked' ? 'Notes are no longer available on this view.' : 'Notes stopped updating. Reload the page to reconnect.');
-      renderNotes();
-    });
-    Backend.can.writeShared().then(function (v) { if (v === false && Backend.features.sharedNotes) setReadOnly(true); });
-    // form
-    var unitSel = $('noteUnit'), cu = $('cUnit');
-    [unitSel, cu].forEach(function (sel) { sel.appendChild(h('option', { value: '' }, 'No specific unit')); Object.keys(D.meta.units).sort().forEach(function (c) { sel.appendChild(h('option', { value: c }, c + ' · ' + D.meta.units[c].name)); }); });
-    var sps = speciesList(); if (!sps.length) sps = ['mule deer', 'white-tailed deer', 'elk', 'moose', 'pronghorn'];
-    $('noteSpecies').appendChild(h('option', { value: '' }, 'Any'));
-    sps.forEach(function (x) { $('noteSpecies').appendChild(h('option', { value: x }, R.titleCase(x))); });
-    R.NOTE_KINDS.forEach(function (k) { $('noteKind').appendChild(h('option', { value: k[0] }, k[1])); $('noteFilterKind').appendChild(h('option', { value: k[0] }, k[1])); });
-    $('noteForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = { text: $('noteText').value, unit: unitSel.value, species: $('noteSpecies').value, kind: $('noteKind').value, date: $('noteDate').value };
-      saveNote(v, N.editing).then(function (ok) { if (ok) resetNoteForm(); });
-    });
-    $('noteCancelEdit').addEventListener('click', resetNoteForm);
-    ['noteFilterUnit', 'noteFilterKind'].forEach(function (id) { $(id).addEventListener('change', renderNotes); });
-    $('noteFilterText').addEventListener('input', debounce(renderNotes, 120));
-  }
-  function resetNoteForm() {
-    N.editing = null; $('noteForm').reset(); $('noteFormTitle').textContent = 'Add a note'; $('noteCancelEdit').hidden = true; $('noteSave').textContent = 'Save note';
-    ['noteTextErr', 'noteDateErr', 'noteUnitErr'].forEach(function (id) { $(id).textContent = ''; });
-  }
-  function startNoteFor(w) { resetNoteForm(); selectTab('notes'); $('noteUnit').value = w; $('noteSpecies').value = speciesNow(); $('noteText').focus(); }
-  function editNote(n) {
-    N.editing = n; selectTab('notes');
-    $('noteFormTitle').textContent = 'Edit note'; $('noteCancelEdit').hidden = false; $('noteSave').textContent = 'Save changes';
-    $('noteText').value = n.text; $('noteUnit').value = n.unit; $('noteSpecies').value = n.species; $('noteKind').value = n.kind; $('noteDate').value = n.date;
-    $('noteText').focus();
-  }
-  function saveNote(v, prev) {
-    var chk = R.validateNote(v);
-    $('noteTextErr').textContent = chk.errors.text || ''; $('noteDateErr').textContent = chk.errors.date || ''; $('noteUnitErr').textContent = chk.errors.unit || '';
-    if (!chk.ok) { if (!$('panel-notes').hidden) $('noteText').focus(); else $('askStatus').textContent = chk.errors.text || 'Check the note.'; return Promise.resolve(false); }
-    if (N.readOnly) return Promise.resolve(false);
-    return Backend.whoAmI().then(function (who) {
-      var doc = R.noteDoc(v, who.id || (Backend.features.sharedNotes ? '' : 'device'), new Date().toISOString(), prev ? { author: prev.author, createdAt: prev.createdAt } : null);
-      return (prev ? Backend.notes.update(prev.id, doc) : Backend.notes.add(doc)).then(function () { toast(prev ? 'Note updated.' : 'Note saved.'); return true; });
-    }).catch(function (e) {
-      if (e && e.code === 'invalid_argument') { setReadOnly(true); return false; }
-      if (e && e.code === 'quota_exceeded') { notesStatus('The notes database is full. Delete some old notes, then try again.'); return false; }
-      notesStatus('That note didn’t save. Check your connection and try again.'); return false;
-    });
-  }
-  function deleteNote(n) {
-    var doc = R.noteDoc(n, n.author, n.updatedAt || new Date().toISOString(), { author: n.author, createdAt: n.createdAt });
-    Backend.notes.remove(n.id).then(function () {
-      toast('Note deleted.', function () { Backend.notes.add(doc, n.id).catch(function () { notesStatus('Couldn’t restore the note.'); }); });
-    }, function (e) { if (e && e.code === 'invalid_argument') setReadOnly(true); else notesStatus('Couldn’t delete that note. Try again.'); });
-  }
-
-  /* =====================================================================
-     LAND ACCESS + VAULT
-     ===================================================================== */
-  function itemList(items, opt) {
-    var ul = h('ul', { class: opt && opt.check ? 'list' : '' });
-    items.forEach(function (it, i) {
-      var content = [it.title ? h('b', null, it.title + (it.text ? ': ' : '')) : null, it.text || null, it.date ? h('span', { class: 'small muted' }, ' (' + it.date + ')') : null, it.amount ? h('span', { class: 'mono' }, ' ' + it.amount) : null, it.source ? h('span', { class: 'small' }, ' — ', linkTo(it.source, it.sourceLabel || null)) : null];
-      if (opt && opt.check) { var id = (opt.idp || 'chk') + i; ul.appendChild(h('li', { style: 'display:flex;gap:10px;align-items:flex-start;padding:6px 0' }, h('input', { type: 'checkbox', id: id, style: 'width:22px;height:22px;margin-top:2px;flex:none' }), h('label', { for: id, style: 'font-weight:400' }, content))); }
-      else ul.appendChild(h('li', { style: 'margin:4px 0' }, content));
-    });
-    return ul;
-  }
-  function renderAccess() {
-    var b = clear($('accessBody')), rs = D.research, ih = D.ihunter;
-    if (!rs.present) b.appendChild(h('div', { class: 'empty' }, h('h4', null, 'Land-access research not loaded yet'), h('p', null, 'The law, lease lookup steps and county map list will appear here when it lands. The iHunter details below are already in.')));
-    var law = sect('The law, in plain words', 'acc-law'); b.appendChild(law);
-    if (rs.law.length) law.appendChild(itemList(rs.law)); else law.appendChild(h('p', { class: 'muted small' }, 'Not loaded yet.'));
-    var who = sect('Who do I call?', 'acc-who'); b.appendChild(who);
-    if (rs.lease) {
-      var d = h('details', { open: true }, h('summary', null, 'Grazing leases (Crown land)'));
-      if (rs.lease.steps.length) d.appendChild(h('ol', null, rs.lease.steps.map(function (t) { return h('li', null, t); })));
-      if (rs.lease.rules.length) d.appendChild(h('ul', null, rs.lease.rules.map(function (t) { return h('li', null, t); })));
-      if (rs.lease.dispute) d.appendChild(h('p', { class: 'small' }, rs.lease.dispute));
-      var r = h('div', { class: 'row' }); if (rs.lease.url) r.appendChild(h('a', { href: rs.lease.url, class: 'btn primary' }, 'Open the lease lookup tool')); if (rs.lease.source) r.appendChild(linkTo(rs.lease.source, 'Source'));
-      d.appendChild(r); who.appendChild(d);
-    }
-    // county maps (research + iHunter)
-    var rows = R.mergeCountyMaps(rs, ih);
-    var cd = h('details', { open: true }, h('summary', null, 'County ownership maps'));
-    who.appendChild(cd);
-    if (!rows.length) cd.appendChild(h('p', { class: 'muted small' }, 'Not loaded yet.'));
-    else {
-      var near = S.sel ? (D.meta.units[S.sel].nearest_places || []).map(function (p) { return R.norm(p.name); }) : [];
-      cd.appendChild(h('p', { class: 'small muted' }, 'Counties print landowner maps (who owns each quarter section). iHunter sells in-app versions; prices are as published.'));
-      var ff = h('div', { class: 'field', style: 'max-width:320px' }, h('label', { for: 'countyFilter' }, 'Filter counties'), h('input', { type: 'search', id: 'countyFilter', placeholder: 'e.g. Wetaskiwin, Foothills' }));
-      cd.appendChild(ff);
-      var t = h('table', null, h('thead', null, h('tr', null, h('th', null, 'Municipality'), h('th', null, 'County map'), h('th', null, 'Office phone'), h('th', null, 'iHunter map'))));
-      var tb = h('tbody'); t.appendChild(tb); cd.appendChild(h('div', { class: 'tablewrap' }, t));
-      var draw = function () {
-        var q = R.norm($('countyFilter').value); clear(tb);
-        rows.filter(function (x) { return !q || R.norm(x.name).indexOf(q) >= 0; }).forEach(function (x) {
-          var c = x.county, i = x.ih;
-          tb.appendChild(h('tr', null, h('td', null, x.name, x.ih && x.ih.nearHome ? h('span', { class: 'badge', style: 'margin-left:6px' }, 'near ' + x.ih.nearHome) : null),
-            h('td', null, c ? [c.map || null, c.price ? ' ' + c.price : null, c.url ? h('div', null, linkTo(c.url, 'County page')) : null] : '—'),
-            h('td', null, c && c.phone ? copyButton(c.phone, x.name + ' office phone') : '—'),
-            h('td', null, i ? [i.available ? 'Yes' : 'No', i.year ? ' (' + i.year + ' edition)' : null, i.price != null ? ' $' + i.price : null] : '—')));
-        });
-        if (!tb.children.length) tb.appendChild(h('tr', null, h('td', { colspan: '4', class: 'muted' }, 'No county matches.')));
-      };
-      draw(); $('countyFilter').addEventListener('input', debounce(draw, 100));
-      var pn = ih.countyMaps.filter(function (c) { return c.priceNote; })[0];
-      if (pn) cd.appendChild(h('p', { class: 'small muted' }, 'iHunter pricing (reported): ' + pn.priceNote));
-      if (near.length) cd.appendChild(h('p', { class: 'small muted' }, 'Towns near WMU ' + S.sel + ': ' + D.meta.units[S.sel].nearest_places.map(function (p) { return p.name; }).join(', ') + ' — use them to find the right county.'));
-    }
-    if (rs.otherRoutes.length) { var od = h('details', null, h('summary', null, 'Other ways to find a landowner')); od.appendChild(itemList(rs.otherRoutes)); who.appendChild(od); }
-    if (ih.present) {
-      var id = h('details', null, h('summary', null, 'What iHunter shows (reported)'));
-      ih.layers.filter(function (l) { return /land|lease|county|owner|public|private/i.test(l.name + ' ' + l.shows); }).forEach(function (l) {
-        id.appendChild(h('div', { class: 'intel-item' }, h('b', null, l.name), ' ', h('span', { class: 'badge reported' }, l.access || 'Reported'), h('p', { class: 'small', style: 'margin:4px 0 0' }, l.shows), l.source ? linkTo(l.source) : null));
-      });
-      who.appendChild(id);
-    }
-    var et = sect('Etiquette checklist', 'acc-et'); b.appendChild(et);
-    if (rs.etiquette.length) et.appendChild(itemList(rs.etiquette, { check: true, idp: 'etq' })); else et.appendChild(h('p', { class: 'muted small' }, 'Not loaded yet.'));
-  }
-  var V = { key: null, meta: null, items: [], contacts: [], editing: null, canSetup: false, unsub: null, loaded: false };
-  function payLine() {
-    var hit = D.research.law.filter(function (i) { return /pay|fee|charg|compensat/i.test(i.title + ' ' + i.text); })[0];
-    var p = h('p', { class: 'small' }, 'Paying for hunting access to private land is illegal in Alberta — never offer money for permission.');
-    if (hit && hit.source) add(p, [' ', linkTo(hit.source, 'Source')]);
-    else add(p, ' Check the Alberta Guide to Hunting Regulations.');
-    return p;
-  }
-  function vaultView() {
-    var f = Backend.features;
-    $('vaultUnavailable').hidden = true;
-    ['vaultSetup', 'vaultUnlock', 'vaultBody'].forEach(function (id) { $(id).hidden = true; });
-    $('vaultResetBox').hidden = !(V.canSetup && V.meta);
-    if (!SUBTLE) { $('vaultUnavailable').textContent = 'This browser can’t do the encryption the vault needs, so it’s switched off here.'; $('vaultUnavailable').hidden = false; $('vaultState').textContent = 'Unavailable'; return; }
-    if (!f.vault && Backend.kind === 'artifact' && !Backend.settled) { $('vaultState').textContent = 'Checking the vault\u2026'; return; }
-    if (!f.vault) {
-      $('vaultUnavailable').textContent = Backend.kind === 'artifact' ? 'The vault needs the family database, which isn’t available on this view yet.' : 'The contacts vault lives in the family version of this page on claude.ai. Nothing is stored here.';
-      $('vaultUnavailable').hidden = false; $('vaultState').textContent = 'Not available here'; return;
-    }
-    if (!V.loaded) { $('vaultState').textContent = 'Checking the vault…'; return; }
-    if (!V.meta) {
-      $('vaultState').textContent = 'No passcode set yet';
-      if (V.canSetup) { $('vaultSetup').hidden = false; } else { $('vaultUnavailable').textContent = 'The owner hasn’t set the family passcode yet.'; $('vaultUnavailable').hidden = false; }
-      return;
-    }
-    if (!V.key) { $('vaultState').textContent = 'Locked'; $('vaultUnlock').hidden = false; $('vaultIcon').firstElementChild.setAttribute('href', '#i-lock'); return; }
-    $('vaultState').textContent = 'Unlocked in this browser tab'; $('vaultIcon').firstElementChild.setAttribute('href', '#i-unlock'); $('vaultBody').hidden = false;
-    renderContacts();
-  }
-  function renderContacts() {
-    var list = clear($('contactList')), e = clear($('contactEmpty'));
-    $('vaultCount').textContent = V.contacts.length + ' contact' + (V.contacts.length === 1 ? '' : 's');
-    V.contacts.slice().sort(function (a, b) { return (b.c.last || '').localeCompare(a.c.last || ''); }).forEach(function (x) {
-      var c = x.c, st = R.CONTACT_STATUS.filter(function (s2) { return s2[0] === c.status; })[0];
-      var li = h('li', { class: 'contact' },
-        h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, c.name || 'Unnamed'), h('span', { class: 'status-pill ' + c.status }, st ? st[1] : '')),
-        c.phone ? h('div', null, copyButton(c.phone, 'phone number')) : null,
-        h('div', { class: 'small' }, [c.land, c.unit ? 'WMU ' + c.unit : '', c.species].filter(Boolean).join(' · ')),
-        c.conditions ? h('div', { class: 'small' }, 'Conditions: ' + c.conditions) : null,
-        c.last ? h('div', { class: 'small muted' }, 'Last contacted ' + c.last) : null,
-        c.notes ? h('p', { class: 'small', style: 'white-space:pre-wrap;margin:4px 0' }, c.notes) : null,
-        h('div', { class: 'acts row' }, h('button', { type: 'button', class: 'btn sm', id: 'c-edit-' + x.id, onclick: function () { editContact(x); } }, 'Edit'), h('button', { type: 'button', class: 'btn sm ghost', id: 'c-del-' + x.id, onclick: function () { deleteContact(x); } }, 'Delete')));
-      list.appendChild(li);
-    });
-    e.hidden = !!V.contacts.length;
-    if (!V.contacts.length) { e.appendChild(h('h4', null, 'No landowner contacts yet')); e.appendChild(h('p', null, 'Record who you asked, where their land is (legal land description or nearest road), what they said, any conditions, and when to call back.')); e.appendChild(payLine()); }
-  }
-  function decryptAll() {
-    if (!V.key) { V.contacts = []; return Promise.resolve(); }
-    var key = V.key;
-    return Promise.all(V.items.map(function (it) { return R.unseal(SUBTLE, key, it.env).then(function (o) { return { id: it.id, env: it.env, c: R.normContact(o) }; }, function () { return null; }); }))
-      .then(function (list) { if (V.key === key) { V.contacts = list.filter(Boolean); vaultView(); } });
-  }
-  function startVault() {
-    var cs = $('cStatus'); R.CONTACT_STATUS.forEach(function (x) { cs.appendChild(h('option', { value: x[0] }, x[1])); });
-    function attach() {
-      if (V.unsub || !Backend.features.vault) { vaultView(); return; }
-      Backend.can.editPage().then(function (v) { V.canSetup = !!v; vaultView(); });
-      V.unsub = Backend.vault.subscribe(function (r) {
-        V.loaded = true; V.meta = r.meta; V.items = r.items;
-        if (!V.meta) { V.key = null; V.contacts = []; }
-        decryptAll(); vaultView();
-      }, function () { V.loaded = true; $('vaultState').textContent = 'The vault stopped updating. Reload to reconnect.'; });
-    }
-    Backend.onChange(attach); attach();
-    $('vaultCreate').addEventListener('click', async function () {
-      var v = R.validatePasscode($('vaultNewPass').value, $('vaultNewPass2').value);
-      $('vaultSetupErr').textContent = v.errors.pass || v.errors.confirm || '';
-      if (!v.ok) return;
-      $('vaultCreate').disabled = true;
-      try {
-        var r = await R.createVault(SUBTLE, rand, $('vaultNewPass').value);
-        await Backend.vault.setMeta(r.meta);
-        V.key = r.key; V.meta = r.meta; $('vaultNewPass').value = ''; $('vaultNewPass2').value = '';
-        toast('Passcode set. Share it with the family by word of mouth.'); vaultView();
-      } catch (e) { $('vaultSetupErr').textContent = e && e.code === 'invalid_argument' ? 'Only the owner or an editor can set the passcode.' : 'Couldn’t save the passcode. Try again.'; }
-      finally { $('vaultCreate').disabled = false; }
-    });
-    async function unlock() {
-      $('vaultErr').textContent = '';
-      $('vaultOpen').disabled = true;
-      try { V.key = await R.openVault(SUBTLE, V.meta, $('vaultPass').value); $('vaultPass').value = ''; await decryptAll(); vaultView(); $('cName').focus(); }
-      catch (e) { $('vaultErr').textContent = 'That passcode didn’t open the vault. Check it with whoever told you.'; $('vaultPass').focus(); }
-      finally { $('vaultOpen').disabled = false; }
-    }
-    $('vaultOpen').addEventListener('click', unlock);
-    $('vaultPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
-    $('vaultLock').addEventListener('click', function () { V.key = null; V.contacts = []; clear($('contactList')); resetContactForm(); vaultView(); toast('Vault locked. The key is forgotten in this tab.'); });
-    $('contactForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var c = R.normContact({ name: $('cName').value, phone: $('cPhone').value, land: $('cLand').value, unit: $('cUnit').value, status: $('cStatus').value, species: $('cSpecies').value, conditions: $('cConditions').value, last: $('cLast').value, notes: $('cNotes').value });
-      if (!c.name && !c.land) { $('cErr').textContent = 'Add at least a name or a land location.'; $('cName').focus(); return; }
-      if (!V.key) return;
-      $('cSave').disabled = true;
-      try {
-        var env = await R.seal(SUBTLE, V.key, rand, c);
-        if (V.editing) await Backend.vault.update(V.editing.id, env); else await Backend.vault.add(env);
-        toast(V.editing ? 'Contact updated.' : 'Contact saved (encrypted).'); resetContactForm();
-      } catch (err) { $('cErr').textContent = err && err.code === 'invalid_argument' ? 'Your access level can read but not add contacts. Ask the owner for Contributor access.' : 'Couldn’t save. Try again.'; }
-      finally { $('cSave').disabled = false; }
-    });
-    $('cCancel').addEventListener('click', resetContactForm);
-    $('vaultResetBtn').addEventListener('click', async function () {
-      if ($('vaultResetConfirm').value.trim() !== 'DELETE') { $('vaultResetErr').textContent = 'Type DELETE in capitals to confirm.'; $('vaultResetConfirm').focus(); return; }
-      $('vaultResetBtn').disabled = true;
-      try { await Backend.vault.reset(); V.key = null; V.meta = null; V.contacts = []; $('vaultResetConfirm').value = ''; toast('Vault cleared. Set a new passcode.'); vaultView(); }
-      catch (e) { $('vaultResetErr').textContent = 'Couldn’t clear the vault. Try again.'; }
-      finally { $('vaultResetBtn').disabled = false; }
-    });
-  }
-  function resetContactForm() { V.editing = null; $('contactForm').reset(); $('contactFormTitle').textContent = 'Add a contact'; $('cCancel').hidden = true; $('cErr').textContent = ''; }
-  function editContact(x) {
-    V.editing = x; var c = x.c;
-    $('cName').value = c.name; $('cPhone').value = c.phone; $('cLand').value = c.land; $('cUnit').value = c.unit; $('cStatus').value = c.status; $('cSpecies').value = c.species; $('cConditions').value = c.conditions; $('cLast').value = c.last; $('cNotes').value = c.notes;
-    $('contactFormTitle').textContent = 'Edit contact'; $('cCancel').hidden = false; $('cName').focus();
-  }
-  function deleteContact(x) {
-    Backend.vault.remove(x.id).then(function () { toast('Contact deleted.', function () { Backend.vault.add(x.env, x.id); }); }, function () { toast('Couldn’t delete that contact.'); });
-  }
-
-  /* =====================================================================
-     RULES & DATES, SOURCES
-     ===================================================================== */
-  function renderRules() {
-    var b = clear($('rulesBody')), rs = D.research, rl = D.relm, ih = D.ihunter;
-    function block(title, id, items, empty) { var sc = sect(title, id); if (items.length) sc.appendChild(itemList(items)); else sc.appendChild(h('p', { class: 'muted small' }, empty || 'Not loaded yet.')); b.appendChild(sc); }
-    block('How priority works', 'r-prio', rs.prioritySystem);
-    var pr = sect('Priority rules from the 2026 draw booklet', 'r-prules'); b.appendChild(pr);
-    if (rl.priorityRules.length) rl.priorityRules.forEach(function (i) { pr.appendChild(h('details', null, h('summary', null, i.title), h('p', { class: 'small', style: 'white-space:pre-line' }, i.text), i.source ? h('p', null, sourceLine(i.source, '2026 Alberta Hunting Draws booklet', i.page)) : null)); });
-    else pr.appendChild(h('p', { class: 'muted small' }, 'Not loaded.'));
-    var dt = sect('Key dates', 'r-dates'); b.appendChild(dt);
-    if (rl.dates.length) { var dtb = h('tbody'); rl.dates.forEach(function (d) { dtb.appendChild(h('tr', null, h('td', null, d.date), h('td', null, d.text || d.title))); }); dt.appendChild(h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, h('th', null, (rl.dates[0].year || '') + ' date'), h('th', null, 'What'))), dtb))); if (rl.dates[0].source) dt.appendChild(h('p', null, sourceLine(rl.dates[0].source, (rl.dates[0].year || '') + ' Alberta Hunting Draws booklet', rl.dates[0].page))); }
-    if (rs.keyDates.length) dt.appendChild(itemList(rs.keyDates));
-    if (!rl.dates.length && !rs.keyDates.length) dt.appendChild(h('p', { class: 'muted small' }, 'Not loaded.'));
-    var fe = sect('Fees', 'r-fees'); b.appendChild(fe);
-    if (rl.fees.length) { var ftb = h('tbody'); rl.fees.forEach(function (f) { var L = f.code && D.draws.byKey[f.code]; ftb.appendChild(h('tr', null, h('td', null, L ? R.licenceLabel(L) + ' (' + f.code + ')' : f.title), h('td', null, f.text))); }); fe.appendChild(h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Licence'), h('th', null, (rl.fees[0].year || '') + ' price (GST not included)'))), ftb))); if (rl.fees[0].source) fe.appendChild(h('p', null, sourceLine(rl.fees[0].source, 'Alberta Hunting Draws booklet', rl.fees[0].page))); }
-    else fe.appendChild(h('p', { class: 'muted small' }, 'Not loaded.'));
-    var us = sect('Leftover (undersubscribed) licences', 'r-under'); b.appendChild(us);
-    rl.undersubscribed.forEach(function (i) { us.appendChild(h('details', null, h('summary', null, i.title), h('p', { class: 'small', style: 'white-space:pre-line' }, i.text), i.source ? h('p', null, sourceLine(i.source, 'Alberta Hunting Draws booklet', i.page)) : null)); });
-    var vk = visibleOverlays().map(function (c) { return c.key; }).filter(function (k, i, a) { return a.indexOf(k) === i; }), cands = [];
-    vk.forEach(function (k) { var L = D.draws.byKey[k]; if (!L) return; Object.keys(L.groups).forEach(function (gid) { var g = L.groups[gid], last = g.rows[g.rows.length - 1]; if (last && last.undersub && last.year === L.years[L.years.length - 1]) cands.push({ L: L, g: g, r: last }); }); });
-    us.appendChild(h('p', { class: 'small' }, 'Draw choices where everyone who applied was drawn in the latest draw (applicants \u2264 quota) for your visible overlays. These are the likeliest to have leftovers, but the official list is posted on AlbertaRELM from mid-July and isn\u2019t in this data.'));
-    if (!cands.length) us.appendChild(h('p', { class: 'muted small' }, 'None for the visible overlays.'));
-    else { var ul = h('ul', { class: 'list' }); cands.slice(0, 40).forEach(function (c) { ul.appendChild(h('li', { style: 'padding:4px 0' }, h('button', { type: 'button', class: 'btn sm ghost', id: 'lo-' + c.g.gid.replace(/[^A-Za-z0-9]/g, ''), onclick: function () { selectUnit(c.g.wmus[0], { tab: true, zoom: true }); } }, R.licenceLabel(c.L) + ' \u00b7 WMU ' + c.g.wmus.join('/') + (c.g.choice ? ' \u00b7 choice ' + c.g.choice : '') + ' \u00b7 ' + c.r.applicants + ' applicants for ' + c.r.quota + ' (' + c.r.year + ')'))); }); us.appendChild(ul); }
-    var changes = rs.ruleChanges.slice().sort(function (a, b2) { return (b2.year || 0) - (a.year || 0); });
-    block('Rule changes by year', 'r-changes', changes);
-    if (rl.other.length) { var ot = sect('More from the 2026 draw booklet', 'r-relm'); rl.other.forEach(function (i) { ot.appendChild(h('details', null, h('summary', null, i.title), h('p', { class: 'small', style: 'white-space:pre-line' }, i.text), i.source ? h('p', null, sourceLine(i.source, 'Alberta Hunting Draws booklet', i.page)) : null)); }); if (rl.notes) ot.appendChild(h('p', { class: 'small muted' }, rl.notes)); b.appendChild(ot); }
-    var ihs = sect('What iHunter publishes openly (reported)', 'r-ih'); b.appendChild(ihs);
-    if (!ih.present) ihs.appendChild(h('p', { class: 'muted small' }, 'Not loaded yet.'));
-    else {
-      if (ih.summary) ihs.appendChild(h('p', null, ih.summary));
-      if (ih.pricing.length) { ihs.appendChild(h('h4', null, 'Pricing')); ihs.appendChild(itemList(ih.pricing)); }
-      if (ih.layers.length) { var ld = h('details', null, h('summary', null, 'Map layers (' + ih.layers.length + ')')); ih.layers.forEach(function (l) { ld.appendChild(h('div', { class: 'intel-item' }, h('b', null, l.name), ' ', h('span', { class: 'badge' }, l.access || ''), h('p', { class: 'small', style: 'margin:4px 0 0' }, l.shows), l.updated ? h('p', { class: 'small muted', style: 'margin:0' }, 'Updated: ' + l.updated) : null, l.source ? linkTo(l.source) : null)); }); ihs.appendChild(ld); }
-      if (ih.workflow.length) { var wd = h('details', null, h('summary', null, 'Suggested workflow with iHunter')); wd.appendChild(h('ol', null, ih.workflow.map(function (t) { return h('li', null, t); }))); ihs.appendChild(wd); }
-      if (ih.facts.length) { var fd = h('details', null, h('summary', null, 'Reported facts (' + ih.facts.length + ')')); ih.facts.forEach(function (f) { fd.appendChild(h('div', { class: 'intel-item' }, h('div', { class: 'hd' }, h('span', { class: 'badge reported' }, 'Reported'), f.year ? String(f.year) : null, f.wmus.length ? 'WMU ' + f.wmus.join(', ') : null), h('b', null, f.title), h('p', { class: 'small', style: 'margin:4px 0 0' }, f.text), f.source ? linkTo(f.source) : null)); }); ihs.appendChild(fd); }
-      if (ih.links.length) { var lk = h('details', null, h('summary', null, 'Links')); lk.appendChild(h('ul', null, ih.links.map(function (l) { return h('li', null, linkTo(l.url, l.label), l.notes ? h('span', { class: 'small muted' }, ' — ' + l.notes) : null); }))); ihs.appendChild(lk); }
-      if (ih.notPublic.length) { var np = h('details', null, h('summary', null, 'Not published openly')); np.appendChild(h('ul', null, ih.notPublic.map(function (n) { return h('li', null, h('b', null, n.what), n.why ? ' — ' + n.why : ''); }))); ihs.appendChild(np); }
-    }
-  }
   function renderSources() {
     var b = clear($('sourcesBody')), src = D.sources;
     b.appendChild(h('p', null, 'The current Alberta Guide to Hunting Regulations and AlbertaRELM are the authority. iHunter-derived facts are marked \u201creported\u201d. Family notes are the family\u2019s own observations.'));
@@ -5185,13 +4641,14 @@ globalThis.RFH = RFH;
     if (res.unmatched.length) box.appendChild(h('details', null, h('summary', null, 'Unmatched lines (' + res.unmatched.length + ')'), h('ul', { class: 'small' }, res.unmatched.slice(0, 30).map(function (u) { return h('li', null, u); }))));
     if (res.rejected.length) box.appendChild(h('p', { class: 'small muted' }, res.rejected.length + ' number' + (res.rejected.length === 1 ? ' was' : 's were') + ' outside 0–' + R.PRIORITY_READ_MAX + ' and ignored.'));
     box.appendChild(h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'btn primary', id: 'prioApplyMap', onclick: function () { applyReview(true); } }, 'Apply and show on map'),
+      PA.target ? null : h('button', { type: 'button', class: 'btn primary', id: 'prioApplyMap', onclick: function () { applyReview(true); } }, 'Apply and show on map'),
       h('button', { type: 'button', class: 'btn', id: 'prioApply', onclick: function () { applyReview(false); } }, 'Apply without adding layers'),
       h('button', { type: 'button', class: 'btn ghost', id: 'prioDiscard', onclick: discardReview }, 'Discard')));
     var f = $('prioApplyMap'); if (f) f.focus();
   }
   function discardReview() { RD.review = null; clear($('prioReview')); $('prioReview').hidden = true; readMsg(''); $('prioDrop').focus(); }
   function applyReview(layers) {
+    if (PA.target) layers = false;   // filling someone else's slot never touches my map layers
     var rows = (RD.review || []).filter(function (r) { return r.on && r.priority != null; });
     if (!rows.length) { readMsg('Nothing is ticked. Tick the lines to apply, or Discard.'); return; }
     if (!layers) {
@@ -5249,20 +4706,34 @@ globalThis.RFH = RFH;
   /* =====================================================================
      FAMILY: hunters, hunter cards, groups (organizer tools), group view
      ===================================================================== */
-  var F = { canOrganize: Backend.kind === 'local', pending: null };
+  var F = { platformAdmin: false, pending: null };
   function myCardText() { return R.encodeCard(R.hunterCard(profile(), R.todayISO())); }
   function cardLink(text) { var base = String(location.href).split('#')[0]; return base + '#card=' + text; }
   function cardSentence(hn) {
     var picks = R.wantedKeys(hn).filter(function (k) { return D.draws.byKey[k]; }).map(function (k) { var pr = hn.priorities[k]; return R.licenceLabel(D.draws.byKey[k]) + (pr.p == null ? ' (not entered)' : ' (' + pr.p + ')'); });
     return picks.length ? picks.join(', ') : 'No animals ticked yet';
   }
+  /** roster cards merge into their slot by name (newer wins, own profile protected); others are stored by hunter id */
   function importHunter(hn, quiet) {
-    var me = profile();
-    if (hn.id === me.hid) { if (!quiet) toast('That’s your own card.'); return 'self'; }
-    var prev = S.cards[hn.id] || null, diff = R.hunterDiff(prev, hn);
-    hn.source = 'card'; S.cards[hn.id] = hn;
+    var me = profile(), sl = R.rosterSlot(hn.nickname);
+    if (!sl && hn.id === me.hid) { if (!quiet) toast('That\u2019s your own card.'); return 'self'; }
+    var key = sl ? R.slotId(sl) : hn.id;
+    var prev = S.cards[key] || null;
+    if (sl) {
+      var existing = prev || hunters()[key] || null;
+      var d = R.cardDecision(existing && !existing.isMe ? existing : null, hn, { mySlot: mySlot() });
+      if (d === 'self') { if (!quiet) toast('That\u2019s ' + sl + '\u2019s card \u2014 your own profile on this device stays as it is.'); return 'self'; }
+      if (d === 'older') { if (!quiet) toast(sl + '\u2019s card is older than what this device has \u2014 kept the newer data.'); return 'older'; }
+      if (d === 'same') { if (!quiet) toast(sl + ' is already up to date.'); return 'same'; }
+    }
+    var diff = R.hunterDiff(prev, hn);
+    hn.hid = hn.hid || hn.id; hn.id = key; hn.source = 'card'; S.cards[key] = hn;
     Backend.cards.save(hn);
-    if (!quiet) toast(prev ? (diff.length ? 'Updated ' + hn.nickname + ': ' + diff.join(', ') + '.' : hn.nickname + '’s card was already up to date.') : 'Added ' + hn.nickname + ' to this device.');
+    if (!quiet) {
+      var undo = function () { if (prev) { S.cards[key] = prev; Backend.cards.save(prev); } else { delete S.cards[key]; Backend.cards.remove(key); } renderFamily(); refreshAll(); };
+      if (sl) toast((prev ? 'Updated ' : 'Added ') + sl + ' from the card.', undo);
+      else toast(prev ? (diff.length ? 'Updated ' + hn.nickname + ': ' + diff.join(', ') + '.' : hn.nickname + '\u2019s card was already up to date.') : 'Added ' + hn.nickname + ' to this device.', undo);
+    }
     renderFamily(); refreshAll();
     return prev ? 'updated' : 'added';
   }
@@ -5270,13 +4741,17 @@ globalThis.RFH = RFH;
     var r = R.decodeCard(text);
     if (!r.ok) { if (fromLink) toast(r.error); return r; }
     if (r.kind === 'hunter') {
-      if (fromLink) { askToAdd(r.hunter); return r; }
+      // family members land in their slot by name straight away; anyone else gets the "Add?" question when it came by link
+      if (fromLink && !R.rosterSlot(r.hunter.nickname)) { askToAdd(r.hunter); return r; }
       importHunter(r.hunter); return r;
     }
-    r.hunters.forEach(function (hn) { importHunter(hn, true); });
-    var g = R.cleanGroup(r.group); if (g) saveGroup(g, true);
-    toast('Added the group “' + r.group.name + '” with ' + r.hunters.length + ' hunter card' + (r.hunters.length === 1 ? '' : 's') + '.');
-    renderFamily(); return r;
+    var n = 0, kept = 0;
+    r.hunters.forEach(function (hn) { var res = importHunter(hn, true); if (res === 'added' || res === 'updated') n++; else kept++; });
+    var g = R.cleanGroup(r.group);
+    if (g && g.id !== R.FAMILY_GROUP_ID && R.canManageGroups({ nickname: profile().nickname, kind: Backend.kind, platformAdmin: F.platformAdmin })) saveGroup(g, true);
+    else if (g && g.id !== R.FAMILY_GROUP_ID) { S.groups[g.id] = g; ensureFamilyGroup(); }
+    toast((g && g.id === R.FAMILY_GROUP_ID ? 'Robinson Family card: ' : 'Group \u201c' + r.group.name + '\u201d: ') + n + ' updated' + (kept ? ', ' + kept + ' kept (newer here or your own)' : '') + '.');
+    renderFamily(); refreshAll(); return r;
   }
   function askToAdd(hn) {
     F.pending = hn;
@@ -5305,47 +4780,76 @@ globalThis.RFH = RFH;
       catch (e) { show('Select and copy this:'); }
     }
   }
+  function isAdmin() { return R.canManageGroups({ nickname: profile().nickname, kind: Backend.kind, platformAdmin: F.platformAdmin }); }
+  function placeholderFace(size) { var sv = s('svg', { viewBox: '0 0 64 64', width: size, height: size, class: 'phface', 'aria-hidden': 'true' }); sv.appendChild(s('circle', { cx: 32, cy: 32, r: 31 })); sv.appendChild(s('circle', { cx: 32, cy: 26, r: 11, class: 'ph2' })); sv.appendChild(s('path', { d: 'M12 56 Q32 34 52 56', class: 'ph2' })); return sv; }
+  function hunterChips(hn) {
+    var ks = R.wantedKeys(hn).filter(function (k) { return D.draws.byKey[k]; });
+    return ks.length ? h('div', { class: 'hchips' }, ks.map(function (k) { var pr = hn.priorities[k]; return h('span', { class: 'hchip' }, R.licenceTag(D.draws.byKey[k]) + ' ' + (pr.p == null ? 'not entered' : pr.p)); })) : null;
+  }
+  function familyCardText() {
+    var hs = hunters(), fam = S.groups[R.FAMILY_GROUP_ID] || R.familyGroup(null);
+    var cards = fam.memberIds.map(function (id) { return hs[id]; }).filter(Boolean).map(function (m) { return R.hunterCard({ nickname: m.nickname, avatar: m.avatar, hid: R.validHid(m.hid) ? m.hid : (R.validHid(m.id) ? m.id : ''), home: m.home, priorities: m.priorities, updated: m.updated }, R.todayISO()); }).filter(function (c) { return R.validHid(c.id); });
+    return R.encodeCard(R.groupCard({ id: R.FAMILY_GROUP_ID, name: R.FAMILY_GROUP_NAME }, cards));
+  }
   function renderFamily() {
     if (!$('familyList')) return;
-    var hs = hunters(), list = clear($('familyList'));
-    Object.keys(hs).sort(function (a, b) { return (hs[b].isMe ? 1 : 0) - (hs[a].isMe ? 1 : 0) || String(hs[a].nickname).localeCompare(hs[b].nickname); }).forEach(function (id) {
+    ensureFamilyGroup();
+    var hs = hunters(), admin = isAdmin(), mine = mySlot();
+    // the roster: five fixed slots, Eric first
+    var rl = clear($('rosterList'));
+    R.ROSTER.forEach(function (name) {
+      var id = R.slotId(name), hn = hs[id];
+      var li = h('li', { class: 'hunter' + (hn ? '' : ' empty') }, hn ? avatarNode(hn.avatar, 44) : placeholderFace(44),
+        h('div', { style: 'min-width:0' }, h('b', null, name + (name === R.ROSTER_ADMIN ? ' (admin)' : '') + (mine === name ? ' · you' : '')),
+          h('span', { class: 'small muted' }, hn ? ' · ' + (hn.home ? hn.home.label : 'no home base') : ''),
+          hn ? (hunterChips(hn) || h('div', { class: 'small muted' }, 'No animals ticked yet')) : h('div', { class: 'small muted' }, 'No priorities on this device yet')));
+      if (admin && mine !== name) li.appendChild(h('button', { type: 'button', class: 'btn sm', id: 'slot-edit-' + name.toLowerCase(), onclick: function () { openPA(name); } }, 'Enter priorities for ' + name));
+      if (admin && mine === name) li.appendChild(h('button', { type: 'button', class: 'btn sm', id: 'slot-edit-me', onclick: function () { openPA(); } }, 'Your priorities'));
+      rl.appendChild(li);
+    });
+    $('rosterNote').textContent = mine ? 'You’re in the Robinson Family as ' + mine + '.' : 'Family members join automatically when their profile name starts with Eric, Jeff, Bella, Ben or Isabella.';
+    $('famShareRow').hidden = !admin;
+    // everyone else
+    var list = clear($('familyList')), others = Object.keys(hs).filter(function (id) { return id.indexOf('slot:') !== 0; });
+    others.forEach(function (id) {
       var hn = hs[id];
       var li = h('li', { class: 'hunter' }, avatarNode(hn.avatar, 44), h('div', { style: 'min-width:0' },
-        h('b', null, hn.nickname + (hn.isMe ? ' (you)' : '')), h('span', { class: 'small muted' }, ' · ' + (hn.home ? hn.home.label : 'no home base') + (hn.source === 'card' ? ' · card on this device' : '')),
-        h('div', { class: 'hchips' }, R.wantedKeys(hn).filter(function (k) { return D.draws.byKey[k]; }).map(function (k) { var pr = hn.priorities[k]; return h('span', { class: 'hchip' }, R.licenceTag(D.draws.byKey[k]) + ' ' + (pr.p == null ? 'not entered' : pr.p)); }))));
+        h('b', null, hn.nickname + (hn.isMe ? ' (you)' : '')), h('span', { class: 'small muted' }, ' · ' + (hn.home ? hn.home.label : 'no home base') + (hn.source === 'card' ? ' · card on this device' : '')), hunterChips(hn)));
       if (hn.source === 'card') li.appendChild(h('button', { type: 'button', class: 'btn sm ghost', id: 'card-rm-' + id, onclick: function () { var x = S.cards[id]; delete S.cards[id]; Backend.cards.remove(id); renderFamily(); refreshAll(); toast('Removed ' + x.nickname + '.', function () { S.cards[id] = x; Backend.cards.save(x); renderFamily(); refreshAll(); }); } }, 'Remove'));
       list.appendChild(li);
     });
+    if (!others.length) list.appendChild(h('li', { class: 'small muted' }, 'Nobody outside the family on this device.'));
     $('cardShare').hidden = Backend.kind !== 'local';
-    $('cardLinkNote').textContent = Backend.kind === 'local' ? 'Your card holds your nickname, avatar, home base town and priorities — never your password. Anyone with the link can read it.' : 'On the family page everyone’s priorities are shared automatically. Cards are for people using the open link: copy the card text and send it to them.';
-    // organizer tools
-    $('orgLine').textContent = Backend.kind === 'local' ? 'On this open link, groups live on the device where they are made. Share the group card to show others.' : F.canOrganize ? 'You can create groups and choose who is in them; everyone sees them.' : 'Only the owner or an editor can create and change groups. You can still view them below.';
-    ['grpName', 'grpCreate'].forEach(function (id) { $(id).disabled = !F.canOrganize; });
+    $('cardLinkNote').textContent = Backend.kind === 'local' ? 'Your card holds your nickname, avatar, home base town and priorities — never your password. Family cards land in the right place by name.' : 'On the family page everyone’s priorities are shared automatically. Cards are for people using the open link.';
+    // organizer tools: the admin only
+    $('orgTools').hidden = !admin;
+    $('orgLine').textContent = 'Anyone who signs up as Eric gets these controls on their own device.' + (Backend.kind === 'local' ? ' Groups made here stay on this device; share the family or group card to send them.' : '');
     var gl = clear($('grpList'));
-    Object.keys(S.groups).forEach(function (gid) {
+    if (admin) groupIdsOrdered().forEach(function (gid) {
       var g = S.groups[gid];
-      var box = h('div', { class: 'grp' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, g.name), h('span', { class: 'small muted' }, g.memberIds.length + ' member' + (g.memberIds.length === 1 ? '' : 's'))));
-      if (F.canOrganize) {
-        var mem = h('div', { class: 'row' });
-        Object.keys(hs).forEach(function (id) {
-          var cid = 'gm-' + gid + '-' + id.replace(/[^A-Za-z0-9_-]/g, '');
-          var cb = h('input', { type: 'checkbox', id: cid }); cb.checked = g.memberIds.indexOf(id) >= 0;
-          cb.addEventListener('change', function () { var ids = g.memberIds.filter(function (x) { return x !== id; }); if (cb.checked) ids.push(id); g.memberIds = ids; saveGroup(g, true); renderFamily(); renderGroupView(); });
-          mem.appendChild(h('label', { for: cid, class: 'chip', style: 'gap:8px' }, cb, hs[id].nickname));
-        });
-        box.appendChild(mem);
+      var box = h('div', { class: 'grp' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, g.name + (g.builtin ? ' (built in)' : '')), h('span', { class: 'small muted' }, g.memberIds.filter(function (id) { return hs[id]; }).length + ' known here')));
+      var mem = h('div', { class: 'row' });
+      Object.keys(hs).forEach(function (id) {
+        if (g.builtin && id.indexOf('slot:') === 0) return;   // the roster is always in; the admin only adds extras
+        var cid = 'gm-' + gid + '-' + id.replace(/[^A-Za-z0-9_-]/g, '');
+        var cb = h('input', { type: 'checkbox', id: cid }); cb.checked = g.memberIds.indexOf(id) >= 0;
+        cb.addEventListener('change', function () { var ids = g.memberIds.filter(function (x) { return x !== id; }); if (cb.checked) ids.push(id); g.memberIds = ids; saveGroup(g.builtin ? { id: g.id, name: g.name, note: '', memberIds: ids.filter(function (x) { return x.indexOf('slot:') !== 0; }) } : g, true); ensureFamilyGroup(); renderFamily(); renderGroupView(); });
+        mem.appendChild(h('label', { for: cid, class: 'chip', style: 'gap:8px' }, cb, hs[id].nickname));
+      });
+      if (g.builtin) box.appendChild(h('p', { class: 'small muted', style: 'margin:4px 0' }, 'Always Eric, Jeff, Bella, Ben and Isabella. Tick anyone else to add them:'));
+      box.appendChild(mem);
+      if (!g.builtin) {
         var ren = h('input', { type: 'text', id: 'gren-' + gid, value: g.name, 'aria-label': 'Rename ' + g.name, maxlength: '24' });
         box.appendChild(h('div', { class: 'row' }, ren,
           h('button', { type: 'button', class: 'btn sm', id: 'gsave-' + gid, onclick: function () { var n = R.cleanNickname(ren.value); if (!n) return; g.name = n; saveGroup(g); renderFamily(); renderGroupView(); } }, 'Rename'),
-          h('button', { type: 'button', class: 'btn sm', id: 'gshare-' + gid, onclick: function () { var cards = g.memberIds.map(function (id) { return hs[id]; }).filter(Boolean).map(function (m) { return R.hunterCard({ nickname: m.nickname, avatar: m.avatar, hid: m.hid || m.id, home: m.home, priorities: m.priorities }, R.todayISO()); }).filter(function (c) { return R.validHid(c.id); }); var t = R.encodeCard(R.groupCard(g, cards)); var out = 'gout-' + gid; if (!$(out)) box.appendChild(h('div', { id: out, class: 'cardout' })); shareText(Backend.kind === 'local' ? t.replace(/^/, '') : t, 'Group card for ' + g.name, out); } }, 'Share group card'),
           h('button', { type: 'button', class: 'btn sm ghost', id: 'gdel-' + gid, onclick: function () { delete S.groups[gid]; Backend.groups.remove(gid); if (S.grpSel === gid) S.grpSel = ''; renderFamily(); renderGroupView(); toast('Group deleted.', function () { saveGroup(g, true); renderFamily(); renderGroupView(); }); } }, 'Delete')));
       }
+      box.appendChild(h('button', { type: 'button', class: 'btn sm', id: 'gshare-' + gid, onclick: function () { var t = gid === R.FAMILY_GROUP_ID ? familyCardText() : R.encodeCard(R.groupCard(g, g.memberIds.map(function (id) { return hs[id]; }).filter(Boolean).map(function (m) { return R.hunterCard({ nickname: m.nickname, avatar: m.avatar, hid: R.validHid(m.hid) ? m.hid : '', home: m.home, priorities: m.priorities, updated: m.updated }, R.todayISO()); }).filter(function (c) { return R.validHid(c.id); }))); var out = 'gout-' + gid; if (!$(out)) box.appendChild(h('div', { id: out, class: 'cardout' })); shareText(t, 'Group card for ' + g.name, out); } }, gid === R.FAMILY_GROUP_ID ? 'Share family card' : 'Share group card'));
       gl.appendChild(box);
     });
-    if (!Object.keys(S.groups).length) gl.appendChild(h('p', { class: 'muted small' }, 'No groups yet.' + (F.canOrganize ? ' Name one above, then tick who’s in it.' : '')));
     var sel = clear($('grpSel'));
     sel.appendChild(h('option', { value: '' }, 'Choose a group'));
-    Object.keys(S.groups).forEach(function (gid) { sel.appendChild(h('option', { value: gid, selected: gid === S.grpSel }, S.groups[gid].name)); });
+    groupIdsOrdered().forEach(function (gid) { sel.appendChild(h('option', { value: gid, selected: gid === S.grpSel }, S.groups[gid].name)); });
     renderGroupView();
   }
   function renderGroupView() {
@@ -5387,7 +4891,8 @@ globalThis.RFH = RFH;
     box.appendChild(h('p', { class: 'small muted' }, 'Counts use the switched-on bases (' + bases.map(function (b) { return b.label; }).join(', ') + ') and the ' + S.maxKm + ' km limit. Select a unit to see a member-by-animal table there.'));
   }
   function bindFamily() {
-    Backend.can.organize().then(function (v) { F.canOrganize = !!v; renderFamily(); });
+    Backend.can.organize().then(function (v) { F.platformAdmin = !!v; renderFamily(); });
+    $('famShare').addEventListener('click', function () { shareText(familyCardText(), 'Robinson Family card', 'famOut'); });
     $('cardShare').addEventListener('click', function () { if (!profile().hid) { setProfile({}, true); } shareText(myCardText(), 'My hunter card', 'cardOut'); });
     $('cardCopy').addEventListener('click', function () {
       var t = myCardText(); var out = $('cardOut'); out.hidden = false; clear(out);
@@ -5401,12 +4906,15 @@ globalThis.RFH = RFH;
     $('grpCreate').addEventListener('click', function () {
       var n = R.cleanNickname($('grpName').value); if (!n) { $('grpName').focus(); return; }
       var me = profile(); if (!me.hid) setProfile({}, true);
-      var g = R.cleanGroup({ id: 'g' + R.b64url(rand(6)), name: n, memberIds: [profile().hid || 'me'] });
+      if (!isAdmin()) return;
+      var meId = mySlot() ? R.slotId(mySlot()) : (profile().hid || 'me');
+      var g = R.cleanGroup({ id: 'g' + R.b64url(rand(6)), name: n, memberIds: [meId] });
       $('grpName').value = ''; saveGroup(g); S.grpSel = g.id; renderFamily();
     });
     $('grpSel').addEventListener('change', function () { S.grpSel = this.value; renderGroupView(); if (S.sel) renderUnit(); });
     Backend.cards.list().forEach(function (c) { S.cards[c.id] = c; });
-    Backend.groups.subscribe(function (list) { S.groups = {}; list.forEach(function (g) { var c = R.cleanGroup(g); if (c) S.groups[c.id] = c; }); renderFamily(); refreshSoon(); });
+    ensureFamilyGroup();
+    Backend.groups.subscribe(function (list) { S.groups = {}; list.forEach(function (g) { var c = R.cleanGroup(g); if (c) S.groups[c.id] = c; }); ensureFamilyGroup(); renderFamily(); refreshSoon(); });
   }
 
   /* =====================================================================
@@ -5427,7 +4935,7 @@ globalThis.RFH = RFH;
     if (!D.harvest.present) miss.push('harvest figures');
     if (!D.general.present) miss.push('general seasons');
     if (!D.research.present) miss.push('area research');
-    if (!D.relm.present) miss.push('AlbertaRELM details');
+    if (!D.relm.present) miss.push('licence prices and allocations');
     var el = $('dataBanner');
     if (!D.geo) { el.textContent = 'The map data didn’t load. Reload the page; if it keeps happening, tell the owner.'; el.hidden = false; return; }
     el.hidden = !miss.length;
@@ -5469,9 +4977,9 @@ globalThis.RFH = RFH;
       renderBases(); ensureYear(); banner(); renderSummary(); renderOverlayRow();
       if (D.geo) whenD3(function () { buildMap(); recolor(); fitMine(); }); else mapError('The map data didn\u2019t load. Reload the page to try again.');
       setLayer(S.layer);
-      renderWhere(); renderFamily(); renderHousingTowns(); renderAccess(); renderRules(); renderSources();
+      renderWhere(); renderFamily(); renderHousingTowns(); renderSources();
       selectTab('where'); readHashCard();
-      startNotes(); startVault(); onLayout();
+      onLayout();
     });
   }
   init();
