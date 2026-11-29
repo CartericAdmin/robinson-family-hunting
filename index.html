@@ -1669,7 +1669,7 @@ var RFH = (function () {
     o.codes = codes; o.general = gen;
     // best estimated odds over the unit's draw choices (a hunter applies for one of them)
     codes.forEach(function (c) { if (c.chance.odds && (!o.odds || c.chance.odds.pct > o.odds.pct)) o.odds = c.chance.odds; });
-    if (o.state === 'general') o.odds = { pct: 100, basis: 'general season, no draw', perYear: [], general: true };
+    if (o.state === 'general') o.odds = { pct: 100, basis: o.archeryOnly ? 'archery-only general season, no draw' : 'general season, no draw', perYear: [], general: true };
     return o;
   };
   /** sort value for "best odds next year": no-draw-needed first, then estimated odds */
