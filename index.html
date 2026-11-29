@@ -434,6 +434,22 @@ footer.sources .ds{padding:8px 0;border-bottom:1px solid var(--line)}
 .hchip{font-size:12px;font-weight:700;border:1px solid var(--line-strong);border-radius:999px;padding:0 8px}
 .grp{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;margin:8px 0}
 .cardout textarea{font-family:var(--f-num);font-size:12px}
+#overlay{pointer-events:none}
+.gplate rect,.gplate circle{fill:var(--ya-tag-bg);stroke:var(--ya-tag);stroke-width:1;opacity:.95} .gplate use{color:var(--ya-tag)} .gplate .gtxt{font:700 10px var(--f-num);fill:var(--ya-tag)} .gplate .gbow{color:var(--accent-text)}
+.aicon{display:inline-flex;align-items:flex-end;color:var(--ink);gap:0}
+.aicon.plate{background:var(--ya-tag-bg);border:1px solid var(--ya-tag);border-radius:5px;padding:1px}
+.aicon .bow{color:var(--accent-text);margin-left:-4px}
+.aicon .atxt{font:700 11px var(--f-num)}
+.gstrip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok);margin:0 0 4px}
+.gstrip .glbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.gstrip .aicon{color:var(--ink)}
+.gstrip .gnames{color:var(--ink-2)}
+.guarline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.readzone{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:8px 0;background:var(--surface-2)}
+.dropzone{display:block;width:100%;min-height:72px;border:2px dashed var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;padding:12px;text-align:center;margin:6px 0}
+.dropzone:hover,.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.rlist .rrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rlist .rrow.low{background:var(--warn-soft)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 html:not(.rfh-ready) #app{visibility:hidden}
 </style>
@@ -466,6 +482,15 @@ html:not(.rfh-ready) #app{visibility:hidden}
     <pattern id="pl-wait" patternUnits="userSpaceOnUse" width="8" height="8"><rect class="pbg-wait" width="8" height="8"/><path class="pline" d="M-2 6 L6 -2 M2 10 L10 2"/></pattern>
     <pattern id="pl-park" patternUnits="userSpaceOnUse" width="6" height="6"><rect class="pbg-park" width="6" height="6"/><path class="pl-park" d="M0 0 L6 6 M6 0 L0 6"/></pattern>
     <symbol id="i-mark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3"/><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 36 Q22 30 21 20 Q20 14 16 9"/><path d="M22 25 Q17 24 13 20"/><path d="M21 18 Q23 13 23 9"/><path d="M35 36 Q42 30 43 20 Q44 14 48 9"/><path d="M42 25 Q47 24 51 20"/><path d="M43 18 Q41 13 41 9"/><path d="M27 36 Q32 41 37 36"/></g><text x="32" y="55" text-anchor="middle" font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="800" font-size="13" fill="currentColor" letter-spacing="1">RFH</text></symbol>
+<symbol id="an-md" viewBox="0 0 24 24"><title>Mule deer</title><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 9 L8.2 5.6 L6.4 2.2 M8.2 5.6 L9.6 2.6 M7.3 4 L4.6 3.6 M13.4 9 L15.8 5.6 L17.6 2.2 M15.8 5.6 L14.4 2.6 M16.7 4 L19.4 3.6"/></g><g fill="currentColor"><ellipse cx="5.6" cy="10.6" rx="3.4" ry="1.7" transform="rotate(-18 5.6 10.6)"/><ellipse cx="18.4" cy="10.6" rx="3.4" ry="1.7" transform="rotate(18 18.4 10.6)"/><path d="M8.6 9.6 Q12 7.6 15.4 9.6 L14.2 17.8 Q12 21 9.8 17.8 Z"/></g></symbol>
+<symbol id="an-wt" viewBox="0 0 24 24"><title>White-tailed deer</title><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 9 C6.5 8.6 4 6 6 3.4 Q7.6 2.2 10 3"/><path d="M13.5 9 C17.5 8.6 20 6 18 3.4 Q16.4 2.2 14 3"/><path d="M6.4 6.2 L5.6 3.2 M8.4 4.4 L8.6 1.8 M17.6 6.2 L18.4 3.2 M15.6 4.4 L15.4 1.8"/></g><g fill="currentColor"><ellipse cx="6.8" cy="11" rx="2.4" ry="1.3" transform="rotate(-20 6.8 11)"/><ellipse cx="17.2" cy="11" rx="2.4" ry="1.3" transform="rotate(20 17.2 11)"/><path d="M8.8 10 Q12 8.2 15.2 10 L14 18 Q12 21 10 18 Z"/></g></symbol>
+<symbol id="an-elk" viewBox="0 0 24 24"><title>Elk</title><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 9.5 Q10 5.5 13 3.6 Q16.5 1.8 21.5 1.8"/><path d="M10.2 7 L6.8 5.8 M11.2 5 L8.6 2.6 M13.6 3.4 L13 0.8 M16.8 2.2 L17.2 0.4"/></g><g fill="currentColor"><path d="M8.2 8.6 Q10.6 8 12.2 9.4 L15.6 13.6 Q17 16.2 16.4 20.6 L22 22.6 L11.6 22.6 Q11.4 17.6 9.6 15.2 Q8 14.4 5.6 15 Q3.2 15 2.4 13.6 Q2.2 12.2 3.6 11.6 Z"/></g></symbol>
+<symbol id="an-moose" viewBox="0 0 24 24"><title>Moose</title><g fill="currentColor"><path d="M10.6 9.4 Q7 9.6 3.4 7.6 Q1 6 1.2 3.2 L2.6 4.4 L3 2.2 L4.4 4 L5.2 1.8 L6.2 4 L7.4 2.4 L7.8 5 Q9.4 6.8 11 7.6 Z"/><path d="M13.4 9.4 Q17 9.6 20.6 7.6 Q23 6 22.8 3.2 L21.4 4.4 L21 2.2 L19.6 4 L18.8 1.8 L17.8 4 L16.6 2.4 L16.2 5 Q14.6 6.8 13 7.6 Z"/><path d="M9 9 Q12 7.4 15 9 L15.2 15 Q15.6 18.6 13.6 19.4 L13 22.6 L11 22.6 L10.4 19.4 Q8.4 18.6 8.8 15 Z"/><ellipse cx="7.2" cy="11" rx="1.9" ry="1" transform="rotate(-20 7.2 11)"/><ellipse cx="16.8" cy="11" rx="1.9" ry="1" transform="rotate(20 16.8 11)"/></g></symbol>
+<symbol id="an-pr" viewBox="0 0 24 24"><title>Pronghorn</title><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9 L9.4 4 Q9.6 1.4 11.6 2.2"/><path d="M14 9 L14.6 4 Q14.4 1.4 12.4 2.2"/><path d="M9.6 6 L6.8 5.2 M14.4 6 L17.2 5.2"/></g><g fill="currentColor"><path d="M8.2 9.8 Q12 8 15.8 9.8 L14.2 17 Q12 18.6 9.8 17 Z"/><path d="M8.4 9.6 L2.2 8.6 Q3 11.6 8.6 12 Z M15.6 9.6 L21.8 8.6 Q21 11.6 15.4 12 Z"/><path d="M10.2 17 L12 22.4 L13.8 17 Z"/></g></symbol>
+<symbol id="an-sheep" viewBox="0 0 24 24"><title>Bighorn sheep</title><g fill="currentColor"><path d="M1.6 15.2 Q2.6 11.8 7 11.2 Q9.6 11 11.6 12.8 L12.8 22.6 L6.6 22.6 Q7 19.6 5.2 18 Q3 18.2 1.6 17 Z"/></g><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7.6 10.6 Q8.4 2.6 15.6 2.8 Q21.6 3.6 21.2 9.6 Q20.4 14.4 15.8 14.2 Q12.6 13.6 13.2 10.4 Q14 8.2 16.4 8.8"/></g></symbol>
+<symbol id="an-turkey" viewBox="0 0 24 24"><title>Wild turkey</title><g fill="currentColor"><path d="M14 13 Q14.2 4.6 20.6 3 Q22.6 7.4 21.2 12 Q19.6 16 15.6 16.4 Z"/><path d="M3.4 9.2 Q3 6.4 5 6 Q6.8 6.2 6.8 8.6 Q6.4 10.8 8 12.6 Q11.6 10.6 15 12.8 Q17.4 15.4 15.4 18.4 Q12.4 20.8 8.6 19.4 Q5.4 17.6 5.2 13.6 Q5.4 11.4 4.6 10.4 Z"/><path d="M8.4 19.2 L8 22.6 M11.6 19.8 L11.6 22.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3.4 9.2 L1.6 9.8 L3.6 10.2 Z"/></g></symbol>
+<symbol id="an-bear" viewBox="0 0 24 24"><title>Black bear</title><g fill="currentColor"><circle cx="6" cy="6.4" r="2.9"/><circle cx="18" cy="6.4" r="2.9"/><path d="M12 5.2 Q19.4 5.2 19.4 12.6 Q19.4 18 15.2 19.4 L12 21.6 L8.8 19.4 Q4.6 18 4.6 12.6 Q4.6 5.2 12 5.2 Z"/></g></symbol>
+<symbol id="an-bow" viewBox="0 0 24 24"><title>Archery only</title><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3 Q18 12 6 21"/><path d="M6 3 L6 21"/><path d="M3 12 L20 12 M17 9.5 L20 12 L17 14.5"/></g></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
@@ -626,7 +651,7 @@ html:not(.rfh-ready) #app{visibility:hidden}
         <button type="button" role="radio" aria-checked="false" id="layerHarvest">Hunter success</button>
       </div>
     </div>
-    <div class="ovrow" id="ovRow"><span class="glabel" id="ovLabel">Overlays</span><div class="ovchips" id="ovChips" role="group" aria-labelledby="ovLabel"></div><button type="button" class="chip" id="ovAdd">+ Add overlay</button></div>
+    <div class="ovrow" id="ovRow"><span class="glabel" id="ovLabel">Overlays</span><div class="ovchips" id="ovChips" role="group" aria-labelledby="ovLabel"></div><button type="button" class="chip" id="ovAdd">+ Add overlay</button><label class="chip" for="guarToggle" style="gap:8px"><input type="checkbox" id="guarToggle" style="width:20px;height:20px"> Guaranteed icons</label></div>
     <div class="refrow row" id="refRow" hidden><label for="refLicence" class="small">Reference layer for</label><select id="refLicence" style="width:auto;max-width:100%"></select><div class="seg" role="radiogroup" aria-label="Draw year" id="yearSeg"></div><span class="small muted">Not personal: same for everyone.</span></div>
     <div class="mapwrap" id="mapWrap">
       <svg id="map" aria-label="Alberta wildlife management units. Use Find a unit below to choose one with the keyboard." role="img"></svg>
@@ -664,7 +689,8 @@ html:not(.rfh-ready) #app{visibility:hidden}
       <h2>Where you can win next year</h2>
       <p class="small" id="whereIntro"></p>
       <div class="row" style="justify-content:space-between;margin:8px 0">
-        <label class="row small" for="whereNext" style="font-weight:600"><input type="checkbox" id="whereNext" style="width:22px;height:22px"> Only what I can hunt next year</label>
+        <div class="row"><label class="row small" for="whereNext" style="font-weight:600"><input type="checkbox" id="whereNext" style="width:22px;height:22px"> Only what I can hunt next year</label>
+        <button type="button" class="chip" id="whereGuar" aria-pressed="false">Guaranteed only</button></div>
         <div class="row"><label for="whereSort" class="small">Sort</label><select id="whereSort" style="width:auto"><option value="odds">Best odds next year (across your overlays)</option><option value="closest">Closest</option><option value="soonest">Soonest (years away)</option><option value="success">Best hunter success</option></select>
         <button type="button" class="btn sm" id="whereLegendBtn">Legend</button></div>
       </div>
@@ -832,6 +858,18 @@ html:not(.rfh-ready) #app{visibility:hidden}
   <div class="card wide">
     <h3 id="paTitle">Your priority access</h3>
     <p class="small">Tick what you’d like to hunt and enter your priority for each. Leave a priority blank if you don’t know it yet — it shows as “not entered”, never as 0.</p>
+    <section class="readzone" aria-labelledby="readTitle">
+      <h4 id="readTitle">Fill from a screenshot</h4>
+      <button type="button" class="dropzone" id="prioDrop">Drop a screenshot of your AlbertaRELM draw priorities here, or choose a file<span class="small muted"> — you can also paste an image (Ctrl/⌘+V)</span></button>
+      <input id="prio-file" type="file" accept="image/*" class="vh" tabindex="-1">
+      <p class="small muted" id="prioPrivacy" hidden></p>
+      <div class="status-line" id="prioBusy" hidden role="status"><span class="spin"></span><span id="prioBusyText">Reading…</span><button type="button" class="btn sm" id="prioCancel">Cancel</button></div>
+      <p class="notice" id="prioMsg" hidden role="status"></p>
+      <details id="prioPasteBox"><summary>Or paste the text</summary>
+        <div class="field"><label for="prioText">Text copied from your AlbertaRELM priority page</label><textarea id="prioText" rows="5" autocomplete="off"></textarea></div>
+        <button type="button" class="btn sm" id="prioTextGo">Read the text</button></details>
+      <div id="prioReview" hidden aria-live="polite"></div>
+    </section>
     <button type="button" class="btn sm" id="paCommon">Common picks: antlered mule deer, elk, moose</button>
     <div id="paList"></div>
     <section class="sect"><h4>My home base</h4>
@@ -1978,6 +2016,226 @@ var RFH = (function () {
     return out;
   };
 
+  /* ================= guaranteed next year ================= */
+  /**
+   * Guaranteed = estimated odds >= 90% (100% with two years), OR everyone drawn in the latest draw, OR a general season (tag can be bought).
+   * Archery-only general seasons count but carry a bow mark. Toss-ups, "no result" and "not entered" never count.
+   * -> {ok, bow, why}
+   */
+  R.isGuaranteed = function (c) {
+    if (!c || typeof c !== 'object') return { ok: false };
+    if (c.state === 'general') {
+      var g = R.arr(c.general)[0], dates = g && g.dates ? ', ' + g.dates : '';
+      return { ok: true, bow: !!c.archeryOnly, why: c.archeryOnly ? 'archery-only general season' + dates + ' \u2014 no draw, bow only' : 'general season' + dates + ' \u2014 no draw, buy a tag' };
+    }
+    if (c.state !== 'now' || c.tossup) return { ok: false };
+    if (c.all) return { ok: true, bow: false, why: 'everyone who applied was drawn in the ' + c.year + ' draw' };
+    if (c.odds && !c.odds.general && c.odds.pct >= 90) return { ok: true, bow: false, why: c.odds.pct + '% est. from the ' + c.odds.basis.replace(/^avg of /, '') };
+    return { ok: false };
+  };
+  R.SPECIES_ICON = { 'mule deer': 'an-md', 'white-tailed deer': 'an-wt', 'camp wainwright deer': 'an-wt', elk: 'an-elk', moose: 'an-moose', pronghorn: 'an-pr', 'bighorn sheep': 'an-sheep', 'wild turkey': 'an-turkey', 'black bear': 'an-bear' };
+  /** guaranteed icons for a list of overlay results (visible overlays only), one per licence */
+  R.guaranteedList = function (results) {
+    var out = [], seen = {};
+    R.arr(results).forEach(function (r) {
+      if (!r || !r.chance || !r.chip) return;
+      var g = R.isGuaranteed(r.chance);
+      if (!g.ok || seen[r.chip.key]) return;
+      seen[r.chip.key] = 1; out.push({ key: r.chip.key, bow: g.bow, why: g.why });
+    });
+    return out;
+  };
+
+  /* ================= priorities from a screenshot or pasted text =================
+     One tolerant parser for OCR text, pasted text and Claude's items. Never invents a number:
+     a recognised draw without a readable number gets priority null; unrecognised lines are kept as "unmatched". */
+  R.PRIORITY_READ_MAX = 40;
+  var NUMISH = /^[0-9OoIl|SsB]{1,3}$/;
+  /** an OCR'd number token -> integer, or null */
+  R.ocrNumber = function (tok) {
+    var t = String(tok == null ? '' : tok).trim().replace(/[.,:;)\]]+$/, '').replace(/^[(\[#]+/, '');
+    if (!NUMISH.test(t) || !/[0-9]/.test(t) && t.length > 1) return null;
+    var n = t.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/[Ss]/g, '5').replace(/B/g, '8');
+    return /^\d+$/.test(n) ? parseInt(n, 10) : null;
+  };
+  function fixWordDigits(w) { return /[a-z]/i.test(w) ? w.replace(/1/g, 'l').replace(/0/g, 'o').replace(/5/g, 's') : w; }
+  function looksPrivate(line) { return /\b(win|wildlife identification|address|phone|email|dob|birth|customer)\b/i.test(line) || /\d{5,}/.test(line.replace(/\s/g, '')) && !/priority/i.test(line); }
+  /** one text line -> {printed, code, priority, wmus[]} (or null for blank/noise) */
+  function parseLine(line) {
+    var raw = String(line).replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+    if (!raw || !/[a-z]/i.test(raw)) return null;
+    var toks = raw.split(/\s+/), code = null, pri = null, wmus = [], used = {};
+    // explicit labels
+    var m = raw.match(/\bpriority(?:\s*level)?\s*[:#=-]?\s*([0-9OoIl|SsB]{1,3})\b/i);
+    if (m) pri = R.ocrNumber(m[1]);
+    var mc = raw.match(/\b(?:draw\s*code|code)\s*[:#]?\s*(\d{1,3})\b/i) || raw.match(/\((\d{1,3})\)/);
+    if (mc && R.LICENCES[String(parseInt(mc[1], 10))]) code = String(parseInt(mc[1], 10));
+    // WMU numbers (444/446 style too)
+    var reW = /\bwmus?\s*((?:\d{3}\s*[\/,&]\s*)*\d{3})/ig, mw;
+    while ((mw = reW.exec(raw))) mw[1].split(/[\/,&\s]+/).forEach(function (x) { if (x) { wmus.push(x); used[x] = 1; } });
+    // remaining numeric tokens, left to right
+    var nums = [];
+    toks.forEach(function (t, i) {
+      var clean = t.replace(/[.,:;()\[\]#]+/g, '');
+      if (!clean || used[clean]) return;
+      var prev = (toks[i - 1] || '').toLowerCase();
+      if (/^\d{3}([\/,]\d{3})*$/.test(clean) && /wmu/.test(prev)) return;
+      if (/^(class|no|number)$/.test(prev.replace(/[^a-z]/g, ''))) return;
+      var n = /^\d{1,3}$/.test(clean) ? parseInt(clean, 10) : (i === toks.length - 1 && /[0-9]/.test(clean) || (i === toks.length - 1 && /^[OoIl|Ss]$/.test(clean) && /[a-z]{3}/i.test(toks.slice(0, i).join(' ')))) ? R.ocrNumber(clean) : null;
+      if (n != null) nums.push({ n: n, i: i, label: /code/.test(prev) });
+    });
+    if (!code && nums.length >= 2 && nums[0].i === 0 && R.LICENCES[String(nums[0].n)]) { code = String(nums[0].n); nums.shift(); }
+    else if (!code && nums.length >= 1 && nums[0].i === 0 && R.LICENCES[String(nums[0].n)] && /^\d{1,2}\s*[-:.)]/.test(raw)) { code = String(nums[0].n); nums.shift(); }
+    nums = nums.filter(function (x) { return !(code && x.n === parseInt(code, 10) && (x.label || x.i === 0)); });
+    if (pri == null && nums.length) pri = nums[nums.length - 1].n;
+    var printed = raw.replace(/\bpriority(?:\s*level)?\s*[:#=-]?\s*[0-9OoIl|SsB]{1,3}\b/i, '').replace(/\s+[0-9OoIl|Ss]{1,3}\s*$/, '').replace(/\s+/g, ' ').trim();
+    return { printed: printed || raw, code: code, priority: pri, wmus: wmus };
+  }
+  /** OCR text or pasted text -> [{printed, code, priority}] (no matching yet) */
+  R.parsePriorityText = function (text) {
+    var lines = String(text == null ? '' : text).split(/\r?\n/).map(function (l) { return l.replace(/\t/g, '  '); });
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim();
+      if (!l || looksPrivate(l)) continue;
+      if (/priorit/i.test(l) && !/\d/.test(l) && !/(deer|elk|moose|sheep|antelope|pronghorn|goat|turkey|bison)/i.test(l)) continue;   // table header
+      // a draw row whose cells were split across lines: "Antlered Mule Deer" + next line "4"
+      var p = parseLine(l);
+      if (!p) continue;
+      if (p.priority == null && i + 1 < lines.length && /^\s*[0-9OoIl|SsB]{1,3}\s*$/.test(lines[i + 1])) { p.priority = R.ocrNumber(lines[i + 1]); i++; }
+      out.push(p);
+    }
+    return out;
+  };
+  /** words of a printed draw name -> licence key (null when not recognisable) + whether it was a guess */
+  R.licenceFromName = function (printed, wmus) {
+    var n = ' ' + String(printed || '').toLowerCase().replace(/[–—_]/g, '-').split(/\s+/).map(fixWordDigits).join(' ').replace(/[^a-z0-9\/ ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var w = (wmus || []).slice();
+    (n.match(/\bwmu\s+(\d{3}(?:\/\d{3})*)/g) || []).forEach(function (x) { x.replace(/wmu\s+/, '').split('/').forEach(function (y) { if (w.indexOf(y) < 0) w.push(y); }); });
+    var has = function (re) { return re.test(n); };
+    var antlerless = has(/\bantlerless\b|\bant1erless\b|\bdoe\b|\bcow\b/), antlered = !antlerless && has(/\bantlered\b|\bbuck\b|\bbull\b/);
+    var calf = has(/\bcalf\b/), archery = has(/\barchery\b|\bbow\b/), either = has(/\beither\b/);
+    var c1 = has(/\bclass\s*(1|i|one)\b|(^|[^-])\btrophy\b/) && !has(/non\s*-?\s*trophy|nontrophy/), c2 = has(/\bclass\s*(2|ii|two)\b|non\s*-?\s*trophy|nontrophy/);
+    var nonres = has(/non\s*-?\s*resident|\bnr\b/);
+    var guess = false, key = null;
+    if (has(/wainwright/)) key = '17';
+    else if (has(/\bbison\b/)) key = '39';
+    else if (has(/\bgoats?\b/)) key = '35';
+    else if (has(/\bturkey\b/)) key = '32';
+    else if (has(/\bmule\b/)) key = antlerless ? '14' : (antlered ? '13' : (guess = true, '13'));
+    else if (has(/white\s*-?\s*tail|whitetail|\bwtd\b/)) key = antlerless ? '16' : (antlered ? '15' : (guess = true, '15'));
+    else if (has(/\belk\b/)) {
+      if (w.indexOf('212') >= 0 && antlerless) key = '40';
+      else if (w.indexOf('300') >= 0) key = '21';
+      else if (either) key = '41';
+      else key = antlerless ? '19' : (antlered ? '18' : (guess = true, '18'));
+    } else if (has(/\bmoose\b/)) key = calf ? '28' : antlerless ? '27' : (antlered ? '33' : (guess = true, '33'));
+    else if (has(/pronghorn|antelope/)) key = archery ? '10' : c2 ? '11' : c1 ? '12' : null;
+    else if (has(/\bsheep\b|bighorn/)) {
+      if (c2) key = '29';
+      else if (nonres) key = '31';
+      else if (w.indexOf('410') >= 0) key = '30';
+      else if (w.indexOf('437') >= 0) key = '34';
+      else if (w.indexOf('408') >= 0) key = '36';
+      else if (w.indexOf('444') >= 0 || w.indexOf('446') >= 0) key = '37';
+      else if (w.indexOf('438') >= 0) key = '38';
+    }
+    return { key: key, guess: guess };
+  };
+  /**
+   * items [{printed, code, priority}] (from the parser or from Claude) ->
+   * { matched: [{licenceKey, printed, priority, confidence:'high'|'low', note}], unmatched: [printed], rejected: [{printed, value}] }
+   */
+  R.matchPriorityItems = function (items) {
+    var out = { matched: [], unmatched: [], rejected: [] }, seen = {};
+    R.arr(items).forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var printed = R.str(it.printed, 160).trim();
+      var code = R.str(it.code, 6).replace(/\D/g, ''); code = code ? String(parseInt(code, 10)) : '';
+      var pr = it.priority, p = null, note = '';
+      if (pr != null && pr !== '') {
+        p = typeof pr === 'number' ? pr : R.ocrNumber(pr);
+        if (p == null || p !== Math.floor(p) || p < 0 || p > R.PRIORITY_READ_MAX) { out.rejected.push({ printed: printed, value: R.str(pr, 10) }); p = null; note = 'number not usable'; }
+      }
+      var byName = R.licenceFromName(printed, R.arr(it.wmus));
+      var key = null, conf = 'high';
+      if (code && R.LICENCES[code]) {
+        key = code;
+        if (byName.key && byName.key !== code) { conf = 'low'; note = 'the code and the name disagree — used the code'; }
+      } else if (byName.key) { key = byName.key; if (byName.guess) { conf = 'low'; note = 'antlered or antlerless not shown — check this'; } }
+      if (!key) { if (printed && /[a-z]{3}/i.test(printed)) out.unmatched.push(printed); return; }
+      if (p == null) { conf = 'low'; note = note || 'no readable priority number'; }
+      var row = { licenceKey: key, printed: printed, priority: p, confidence: conf, note: note };
+      if (seen[key] != null) {
+        var prev = out.matched[seen[key]];
+        if (prev.confidence === 'low' && conf === 'high') out.matched[seen[key]] = row;
+        else if (prev.priority !== p && p != null && prev.priority != null) { prev.confidence = 'low'; prev.note = 'read twice with different numbers (' + prev.priority + ', ' + p + ')'; }
+        return;
+      }
+      seen[key] = out.matched.length; out.matched.push(row);
+    });
+    return out;
+  };
+  /** what applying would change: [{key, from, to, kind:'new'|'change'|'same'|'none', text}] */
+  R.priorityChanges = function (current, matched, labelOf) {
+    current = current || {};
+    return R.arr(matched).map(function (m) {
+      var cur = current[m.licenceKey], from = cur && cur.p != null ? cur.p : null, to = m.priority;
+      var label = labelOf ? labelOf(m.licenceKey) : m.licenceKey;
+      var kind = to == null ? 'none' : !cur || !cur.want ? (from == null ? 'new' : (from === to ? 'same' : 'change')) : from == null ? 'new' : from === to ? 'same' : 'change';
+      var text = kind === 'none' ? label + ': no number read' : kind === 'same' ? label + ': ' + to + ' (no change)' : kind === 'new' ? label + ': new → ' + to : label + ': ' + from + ' → ' + to;
+      return { key: m.licenceKey, from: from, to: to, kind: kind, text: text };
+    });
+  };
+  R.priorityReadPrompt = function () {
+    return 'This is the viewer’s own screenshot of their Alberta hunting draw priority list (AlbertaRELM). ' +
+      'Return ONLY JSON {"items":[{"printed":"<draw name exactly as shown>","code":"<draw code number if visible, else empty>","priority":<integer or null>}]} with one item for every draw line visible. ' +
+      'priority is the priority number shown for that draw, as an integer; use null when it is not readable. Do not guess numbers that are not visible. ' +
+      'Ignore everything else on the page: do not return names, WIN numbers, addresses or any other personal details. ' +
+      'If the image is not a draw priority list, reply {"items":[],"note":"not_a_priority_list"}.';
+  };
+  /** validate Claude's reply shape (untrusted) */
+  R.cleanReadReply = function (v) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return { items: [], note: 'bad_reply' };
+    var items = R.arr(v.items).slice(0, 80).filter(function (x) { return x && typeof x === 'object'; }).map(function (x) {
+      return { printed: R.str(x.printed, 160), code: R.str(x.code, 6), priority: typeof x.priority === 'number' ? x.priority : (x.priority == null ? null : R.str(x.priority, 6)) };
+    });
+    return { items: items, note: v.note === 'not_a_priority_list' ? 'not_a_priority_list' : (items.length ? '' : R.str(v.note, 60)) };
+  };
+  /**
+   * Apply reviewed lines to a profile. rows: [{licenceKey, priority, on}]. Only ticked rows with a number are applied.
+   * opts.layers: also add (or switch on) one "Me" overlay chip per applied licence, without duplicates.
+   * -> {profile, applied, chipsAdded, chipsUpdated, snapshot} ; snapshot restores priorities, overlays and ovSet in one step.
+   */
+  R.applyReadPriorities = function (profile, rows, opts) {
+    var p = JSON.parse(JSON.stringify(R.cleanProfile(profile)));
+    if (profile && R.validHid(profile.hid)) p.hid = profile.hid;
+    var snapshot = { priorities: JSON.parse(JSON.stringify(p.priorities)), overlays: JSON.parse(JSON.stringify(p.overlays)), ovSet: !!p.ovSet };
+    var applied = 0, added = 0, updated = 0, keys = [];
+    R.arr(rows).forEach(function (r) {
+      if (!r || !r.on || !R.validLicenceKey(r.licenceKey) || keys.indexOf(r.licenceKey) >= 0) return;
+      var v = R.cleanP(r.priority);
+      if (v == null) return;
+      p.priorities[r.licenceKey] = { want: true, p: v }; applied++; keys.push(r.licenceKey);
+    });
+    if (opts && opts.layers && keys.length) {
+      p.overlays = p.overlays.filter(function (c) { return !c.example; });
+      keys.forEach(function (k) {
+        var ex = p.overlays.filter(function (c) { return c.key === k && c.who === 'me'; })[0];
+        if (ex) { if (!ex.on) { ex.on = true; } updated++; }
+        else { p.overlays.push({ id: 'ov-' + k + '-me', key: k, who: 'me', p: null, on: true, example: false }); added++; }
+      });
+      p.overlays = R.cleanOverlays(p.overlays); p.ovSet = true;
+    }
+    return { profile: p, applied: applied, chipsAdded: added, chipsUpdated: updated, keys: keys, snapshot: snapshot };
+  };
+  R.restoreSnapshot = function (profile, snap) {
+    var p = JSON.parse(JSON.stringify(profile || {}));
+    if (!snap) return p;
+    p.priorities = JSON.parse(JSON.stringify(snap.priorities || {})); p.overlays = JSON.parse(JSON.stringify(snap.overlays || [])); p.ovSet = !!snap.ovSet;
+    return p;
+  };
+
   /* ================= knowledge search (Ask tool + search box) ================= */
   var STOP = { the: 1, and: 1, for: 1, are: 1, with: 1, what: 1, where: 1, how: 1, can: 1, does: 1, this: 1, that: 1, from: 1, about: 1, near: 1, any: 1, into: 1, our: 1, you: 1, your: 1, who: 1, when: 1, is: 1, in: 1, of: 1, to: 1, a: 1, an: 1, on: 1, do: 1, i: 1, we: 1, me: 1, it: 1 };
   R.buildCorpus = function (d) {
@@ -2400,12 +2658,64 @@ globalThis.RFH = RFH;
        notes.subscribe(cb(list, meta), onError) -> unsubscribe   notes.add(doc, id?) -> id   notes.update(id, doc)   notes.remove(id)
        vault.getMeta() vault.setMeta(meta) vault.subscribe(cb({meta, items})) vault.add(env, id?) vault.update(id, env) vault.remove(id) vault.reset()
        ai.ask(turns, {tools, onText, signal}) -> {text, truncated}     ai.describeSelfie(file, {signal}) -> {traits}|{error}
+       ai.readPriorities(file, {signal, onProgress(pct, label)}) -> {items:[{printed, code, priority}], note?}
+         features.readPrioritiesImage: 'claude' (Artifact, Claude vision) | 'ocr' (static site, Tesseract.js on demand) | false
        cards.list() -> [hunter] (sync)   cards.save(hunter)   cards.remove(id)          (hunter cards: always on this device)
        groups.subscribe(cb(list)) -> unsubscribe   groups.save(group)   groups.remove(id)
        can.writeShared() -> true|false|null     can.editPage() -> boolean     can.organize() -> boolean
      The member doc (members.saveMine) is the person's whole profile: {v, nickname, avatar, joined, hid, home, priorities, bases, overlays, ovSet}.
      Failures reject with {code, message?, text?}.
      ===================================================================== */
+  /* On-device OCR for the static site: Tesseract.js loaded only when someone drops a screenshot. */
+  var TESSERACT_URL = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+  var TESS_PATHS = { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1', langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int' };
+  var tessLoading = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tessLoading) return tessLoading;
+    tessLoading = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = TESSERACT_URL; sc.async = true;
+      var t = setTimeout(function () { rej({ code: 'load_failed' }); }, 30000);
+      sc.onload = function () { clearTimeout(t); window.Tesseract ? res(window.Tesseract) : rej({ code: 'load_failed' }); };
+      sc.onerror = function () { clearTimeout(t); tessLoading = null; rej({ code: 'load_failed' }); };
+      document.head.appendChild(sc);
+    });
+    return tessLoading;
+  }
+  function imageToCanvas(file) {
+    return new Promise(function (res, rej) {
+      var rd = new FileReader();
+      rd.onerror = function () { rej({ code: 'image_rejected' }); };
+      rd.onload = function () {
+        var img = new Image();
+        img.onerror = function () { rej({ code: 'image_rejected' }); };
+        img.onload = function () {
+          var sc = img.naturalWidth < 1600 ? 2 : 1, w = Math.round(img.naturalWidth * sc), hh = Math.round(img.naturalHeight * sc);
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+          var cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, hh);
+          try { var d = cx.getImageData(0, 0, w, hh), a = d.data; for (var i = 0; i < a.length; i += 4) { var g = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; g = g > 170 ? 255 : g < 90 ? 0 : g; a[i] = a[i + 1] = a[i + 2] = g; } cx.putImageData(d, 0, 0); } catch (e) { /* keep colour */ }
+          res(cv);
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+  function ocrPriorities(file, o) {
+    o = o || {};
+    var worker = null, dead = false;
+    function stop() { dead = true; if (worker) { try { worker.terminate(); } catch (e) { /* ignore */ } } }
+    if (o.signal) { if (o.signal.aborted) return Promise.reject({ code: 'cancelled' }); o.signal.addEventListener('abort', stop); }
+    if (o.onProgress) o.onProgress(0, 'Loading the reading tool');
+    return loadTesseract().then(function (T) {
+      if (dead) throw { code: 'cancelled' };
+      return imageToCanvas(file).then(function (cv) {
+        return T.createWorker('eng', 1, { workerPath: TESS_PATHS.workerPath, corePath: TESS_PATHS.corePath, langPath: TESS_PATHS.langPath, logger: function (m) { if (o.onProgress && m && typeof m.progress === 'number') o.onProgress(Math.round(m.progress * 100), m.status === 'recognizing text' ? 'Reading your screenshot' : 'Preparing (' + String(m.status || '') + ')'); } })
+          .then(function (w) { worker = w; if (dead) throw { code: 'cancelled' }; return w.recognize(cv); })
+          .then(function (r) { var text = r && r.data ? String(r.data.text || '') : ''; stop(); return { items: R.parsePriorityText(text), text: text }; });
+      });
+    }).catch(function (e) { stop(); throw dead ? { code: 'cancelled' } : (e && e.code ? e : { code: 'load_failed' }); });
+  }
   /** hunter cards are kept on this device with either backend */
   function localCards() {
     function all() { var o = LS.get(K.cards, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
@@ -2424,7 +2734,7 @@ globalThis.RFH = RFH;
     var unavailable = function () { return Promise.reject({ code: 'unavailable', message: 'Needs the shared family version of this page.' }); };
     return {
       kind: 'local', settled: true,
-      features: { sharedNotes: false, localNotes: true, vault: false, ask: false, tools: false, selfie: false, roster: false, sharedProfile: false },
+      features: { sharedNotes: false, localNotes: true, vault: false, ask: false, tools: false, selfie: false, roster: false, sharedProfile: false, readPrioritiesImage: 'ocr' },
       ready: Promise.resolve(), onChange: function () {},
       whoAmI: function () { return Promise.resolve({ id: null, shared: false }); },
       account: {
@@ -2447,7 +2757,7 @@ globalThis.RFH = RFH;
         remove: function (id) { LS.set(K.notes, notesList().filter(function (n) { return n.id !== id; })); emitNotes(); return Promise.resolve(); }
       },
       vault: { getMeta: unavailable, setMeta: unavailable, subscribe: function () { return function () {}; }, add: unavailable, update: unavailable, remove: unavailable, reset: unavailable },
-      ai: { ask: function () { return Promise.reject({ code: 'not_available' }); }, describeSelfie: function () { return Promise.reject({ code: 'not_available' }); } },
+      ai: { ask: function () { return Promise.reject({ code: 'not_available' }); }, describeSelfie: function () { return Promise.reject({ code: 'not_available' }); }, readPriorities: ocrPriorities },
       cards: localCards(),
       groups: (function () {
         var subs = [];
@@ -2487,6 +2797,7 @@ globalThis.RFH = RFH;
       var f = B.features;
       f.sharedNotes = !!cap.db; f.roster = !!cap.db; f.sharedProfile = !!(cap.db && uid);
       f.vault = !!(cap.db && SUBTLE); f.ask = !!cap.sample; f.tools = !!(limits && limits.tools); f.selfie = !!(cap.sample && limits && limits.images);
+      f.readPrioritiesImage = cap.sample && limits && limits.images ? 'claude' : false;   // the CDN OCR path is blocked by CSP inside claude.ai
       changed();
     }, function () { changed(); });
     var shared = function () { return !!(cap.db && uid); };
@@ -2606,6 +2917,13 @@ globalThis.RFH = RFH;
           return cap.sample(turns, opt);
         });
       },
+      readPriorities: function (file, o) {
+        return B.ready.then(function () {
+          if (!cap.sample || B.features.readPrioritiesImage !== 'claude') throw { code: 'not_available' };
+          if (o && o.onProgress) o.onProgress(0, 'Claude is reading your screenshot');
+          return cap.sample.json(R.priorityReadPrompt(), { images: file, modelTier: 'default', cache: false, signal: o && o.signal }).then(R.cleanReadReply);
+        });
+      },
       describeSelfie: function (file, o) {
         return B.ready.then(function () {
           if (!cap.sample || !B.features.selfie) throw { code: 'not_available' };
@@ -2648,10 +2966,11 @@ globalThis.RFH = RFH;
     layer: ['overlays', 'priority', 'harvest'].indexOf(prefs.layer) >= 0 ? prefs.layer : 'overlays',
     year: null, yearView: 'latest', refKey: typeof prefs.refKey === 'string' ? prefs.refKey : '',
     sort: ['odds', 'closest', 'soonest', 'success'].indexOf(prefs.sort) >= 0 ? prefs.sort : 'odds', onlyNext: !!prefs.onlyNext,
+    guarIcons: prefs.guarIcons !== false, guarOnly: !!prefs.guarOnly,
     baseTab: '', solo: null, sel: null, grpSel: '', notes: [], members: {}, cards: {}, groups: {}, profile: null,
     distCache: {}, chanceCache: {}, picking: false, pickFor: 'base'
   };
-  function savePrefs() { LS.set(K.prefs, { maxKm: S.maxKm, layer: S.layer, refKey: S.refKey, sort: S.sort, onlyNext: S.onlyNext }); }
+  function savePrefs() { LS.set(K.prefs, { maxKm: S.maxKm, layer: S.layer, refKey: S.refKey, sort: S.sort, onlyNext: S.onlyNext, guarIcons: S.guarIcons, guarOnly: S.guarOnly }); }
 
   /* ---------- my profile (nickname, avatar, home, priorities, bases, overlays) ---------- */
   function profile() { return S.profile || (S.profile = R.cleanProfile(Backend.members.peekMine() || {})); }
@@ -3354,6 +3673,27 @@ globalThis.RFH = RFH;
         overlayItem(pp[0], pp[1], g);
       });
     }
+    // guaranteed icons (visible overlays only): a row on a plate when the unit is big enough, else a count badge
+    if (S.layer === 'overlays' && S.guarIcons && D.draws.present) D.index.forEach(function (u) {
+      var m = D.meta.units[u.w]; if (!m || m.lat == null) return;
+      var g = R.guaranteedList(unitResults(u.w)); if (!g.length) return;
+      var pp = R.project(m.lon, m.lat), sp = scr(pp[0], pp[1]); if (!inView(sp)) return;
+      var wpx = (u.bbox[2] - u.bbox[0]) * M.k / M.u, need = g.length * 18 + 8;
+      var gy = 10;
+      if (wpx >= need + 6 && free(sp[0] - need / 2, sp[1] + gy, need, 20)) {
+        var grp = s('g', { class: 'gplate' }); grp.appendChild(s('rect', { x: -need / 2, y: gy, width: need, height: 20, rx: 5 }));
+        g.forEach(function (x, i) {
+          var L = D.draws.byKey[x.key], id = L && R.SPECIES_ICON[L.species];
+          if (id) grp.appendChild(s('use', { href: '#' + id, x: -need / 2 + 4 + i * 18, y: gy + 2, width: 16, height: 16 }));
+          else grp.appendChild(s('text', { x: -need / 2 + 12 + i * 18, y: gy + 14, 'text-anchor': 'middle', class: 'gtxt', text: R.licenceTag(L).slice(0, 2) }));
+          if (x.bow) grp.appendChild(s('use', { href: '#an-bow', x: -need / 2 + 13 + i * 18, y: gy + 11, width: 8, height: 8, class: 'gbow' }));
+        });
+        overlayItem(pp[0], pp[1], grp);
+      } else if (wpx >= 22 && free(sp[0] - 9, sp[1] + gy, 18, 18)) {
+        var bd = s('g', { class: 'gplate count' }); bd.appendChild(s('circle', { cx: 0, cy: gy + 9, r: 9 })); bd.appendChild(s('text', { x: 0, y: gy + 13, 'text-anchor': 'middle', class: 'gtxt', text: String(g.length) }));
+        overlayItem(pp[0], pp[1], bd);
+      }
+    });
     M.parks.forEach(function (p) {
       var sp = scr(p.x, p.y); if (!inView(sp)) return;
       var w = p.name.length * 6.2;
@@ -3408,7 +3748,7 @@ globalThis.RFH = RFH;
       if (S.yearView === 'change') { var ch = R.changeFor(D.draws, L2.key, w); out.push(ch.kind === 'none' ? 'No draw for this licence' : ch.kind === 'one' ? 'Only one year published' : 'Lowest drawn ' + ch.from + ' → ' + ch.to + ' (' + ch.years.join(' → ') + ')'); }
       else { var pn = R.priorityNeeded(D.draws, L2.key, w, S.year); out.push(pn.kind === 'value' ? 'Lowest priority drawn ' + pn.v + ' (' + S.year + ' draw)' : pn.kind === 'nodata' ? 'No result published for ' + S.year : 'No draw for this licence'); }
     } else {
-      unitResults(w).forEach(function (r) { out.push(R.licenceLabel(D.draws.byKey[r.chip.key]) + ' (' + r.who + '): ' + R.STATE_LABEL[r.chance.state] + (r.chance.tossup ? ', toss-up' : '')); });
+      unitResults(w).forEach(function (r) { var g = R.isGuaranteed(r.chance); out.push(R.licenceLabel(D.draws.byKey[r.chip.key]) + ' (' + r.who + '): ' + R.STATE_LABEL[r.chance.state] + (r.chance.tossup ? ', toss-up' : '') + (r.chance.odds && !r.chance.odds.general ? ', est. odds ' + r.chance.odds.pct + '%' : '') + (g.ok ? ' \u2014 guaranteed (' + g.why + ')' : '')); });
       if (!out.length) out.push('No overlay switched on');
     }
     basesOn().forEach(function (b) { var km = distFor(b)[w]; if (km != null) out.push(R.fmtKm(km) + ' from ' + b.label); });
@@ -3484,6 +3824,7 @@ globalThis.RFH = RFH;
       lg.appendChild(h('span', { class: 'units' }, 'Years away'));
       YA_KEYS.forEach(function (x) { key(x[0], x[1] === 'tossup' ? 'Now — toss-up (hatched)' : R.YA[x[1]].label + ' (“' + (x[1] === 'y5' ? '+5…' : R.YA[x[1]].chip) + '”)'); });
       key('ya-unk', 'Priority not entered'); key('nd', 'No draw here / no result');
+      if (S.guarIcons) { var gi = s('svg', { width: 18, height: 18, 'aria-hidden': 'true' }); gi.appendChild(s('use', { href: '#an-md' })); lg.appendChild(h('span', { class: 'k' }, h('span', { class: 'aicon plate' }, gi), 'Icon = guaranteed next year: about 90%+ odds, everyone drawn last year, or no draw needed. Bow mark = archery-only season.')); }
     }
     key('park', 'National park — closed');
     lg.appendChild(h('span', { class: 'k small muted' }, 'Faded units are outside every base’s ' + S.maxKm + ' km ring.'));
@@ -3535,6 +3876,8 @@ globalThis.RFH = RFH;
     });
     $('refLicence').addEventListener('change', function () { S.refKey = this.value; savePrefs(); S.year = null; ensureYear(); recolor(); });
     $('ovAdd').addEventListener('click', function () { openOverlayEditor(null); });
+    $('guarToggle').checked = S.guarIcons;
+    $('guarToggle').addEventListener('change', function () { S.guarIcons = this.checked; savePrefs(); recolor(); });
     // unit finder (keyboard path to every unit)
     var inp = $('unitSearch'), list = $('unitList'), act = -1, codes = [];
     function draw() {
@@ -3651,6 +3994,7 @@ globalThis.RFH = RFH;
     bases.forEach(function (b) {
       var rows = split[b.id].map(function (x) { return { w: x.w, km: x.km, results: vo.map(function (c) { return overlayResult(c, x.w); }) }; })
         .filter(function (r) { return r.results.some(function (x) { return x.chance.state !== 'none'; }); });
+      if (S.guarOnly) rows = rows.filter(function (r) { return R.guaranteedList(r.results).length > 0; });
       if (S.onlyNext) rows = rows.filter(function (r) { return r.results.some(function (x) { return x.chance.state === 'now' || x.chance.state === 'general'; }); });
       if (S.sort === 'odds') rows.sort(function (a, c) { return bestOdds(c) - bestOdds(a) || a.km - c.km; });
       if (S.sort === 'soonest') rows.sort(function (a, c) { var sa = R.soonest(a.results), sc = R.soonest(c.results); return R.chanceScore(a.results[sa.index].chance) - R.chanceScore(c.results[sc.index].chance) || a.km - c.km; });
@@ -3669,10 +4013,14 @@ globalThis.RFH = RFH;
       var L = D.draws.byKey[c.key], k = counts[i];
       parts.push((L ? R.licenceLabel(L).toLowerCase() : c.key) + (c.who !== 'me' ? ' (' + R.overlayPriority(c, overlayCtx()).who + ')' : '') + ': ' + k.good + ' good bet' + (k.good === 1 ? '' : 's') + ', ' + k.toss + ' toss-up' + (k.toss === 1 ? '' : 's') + (k.general ? ', ' + k.general + ' with no draw needed' : '') + (k.unknown ? ' (priority not entered)' : ''));
     });
-    return 'Where you can win next year from ' + base.label + ' (within ' + S.maxKm + ' km) \u2014 ' + parts.join('; ') + '. Good bet = estimated odds 75% or more; toss-up = 25\u201350%.';
+    var gc = vo.map(function () { return { n: 0, gen: 0 }; });
+    rows.forEach(function (r) { r.results.forEach(function (x, k) { var g = R.isGuaranteed(x.chance); if (g.ok) { gc[k].n++; if (x.chance.state === 'general') gc[k].gen++; } }); });
+    var gtxt = 'Guaranteed next year from ' + base.label + ': ' + vo.map(function (c, k) { var L = D.draws.byKey[c.key]; return (L ? R.licenceLabel(L).toLowerCase() : c.key) + ' in ' + gc[k].n + (gc[k].n && gc[k].gen === gc[k].n ? ' (no draw needed)' : gc[k].gen ? ' (' + gc[k].gen + ' with no draw needed)' : ''); }).join(', ') + '. '; 
+    return gtxt + 'Where you can win next year from ' + base.label + ' (within ' + S.maxKm + ' km) \u2014 ' + parts.join('; ') + '. Good bet = estimated odds 75% or more; toss-up = 25\u201350%.';
   }
   function whereRow(r, vo) {
     var li = h('li', { class: 'wrow', tabindex: '0', role: 'button', 'aria-label': 'WMU ' + r.w + ' ' + unitName(r.w) + ', ' + R.fmtKm(r.km) });
+    var gs = guaranteedStrip(r.results, 18); if (gs) li.appendChild(gs);
     li.appendChild(h('div', { class: 'wtop' }, h('b', null, r.w + ' · ' + unitName(r.w)), h('span', { class: 'small muted' }, R.fmtKm(r.km) + ' · ' + R.fmtDrive(r.km) + ' (approx.)')));
     var chips = h('div', { class: 'wchips' });
     r.results.forEach(function (x) {
@@ -3689,7 +4037,7 @@ globalThis.RFH = RFH;
   }
   function renderWhere() {
     var body = clear($('whereBody')), wd = whereData(), vo = wd.overlays;
-    $('whereNext').checked = S.onlyNext; $('whereSort').value = S.sort;
+    $('whereNext').checked = S.onlyNext; $('whereSort').value = S.sort; $('whereGuar').setAttribute('aria-pressed', String(S.guarOnly));
     var intro = $('whereIntro');
     intro.textContent = !hasPriorities() ? 'Start with “Add Your Priority Access”: tick what you’d like to hunt and enter your priority for each. Until then the overlay below is an example you can change.' :
       'Years away = lowest priority drawn in the latest draw minus your priority. A rough guide — demand changes every year.';
@@ -3723,6 +4071,7 @@ globalThis.RFH = RFH;
   function bindWhere() {
     $('whereNext').addEventListener('change', function () { S.onlyNext = this.checked; savePrefs(); renderWhere(); });
     $('whereSort').addEventListener('change', function () { S.sort = this.value; savePrefs(); renderWhere(); });
+    $('whereGuar').addEventListener('click', function () { S.guarOnly = !S.guarOnly; savePrefs(); renderWhere(); });
     $('whereLegendBtn').addEventListener('click', function () { var lg = $('legend'); setLayer('overlays'); lg.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); });
   }
 
@@ -3889,6 +4238,7 @@ globalThis.RFH = RFH;
     // overlays here
     var ov = sect('Your overlays here', 'u-ov'); body.appendChild(ov);
     var res = unitResults(w);
+    if (res.length) { var gst = guaranteedStrip(res, 22); ov.appendChild(gst ? h('div', { class: 'guarline' }, h('b', null, 'Guaranteed here for you: '), gst) : h('p', { class: 'small muted' }, 'Nothing guaranteed here for you next year with these overlays.')); }
     if (!res.length) ov.appendChild(h('p', { class: 'muted small' }, 'No overlay is switched on. Add one above the map.'));
     res.forEach(function (r) {
       var L = D.draws.byKey[r.chip.key];
@@ -4579,6 +4929,139 @@ globalThis.RFH = RFH;
   }
 
   /* =====================================================================
+     PRIORITIES FROM A SCREENSHOT OR PASTED TEXT (review before applying)
+     ===================================================================== */
+  var RD = { ctl: null, review: null, source: 'screenshot' };
+  function readPrivacyLine() {
+    var f = Backend.features.readPrioritiesImage;
+    $('prioDrop').hidden = !f; $('prioPrivacy').hidden = false;
+    $('prioPrivacy').textContent = f === 'ocr' ? 'Read on this device: the image never leaves it. The reading tool (about 7 MB) downloads the first time you use it.'
+      : f === 'claude' ? 'The image is sent once to Claude on your own account to read the numbers; it isn’t stored.'
+      : Backend.kind === 'artifact' && !Backend.settled ? 'Checking whether screenshot reading is available here…'
+      : 'Reading a screenshot isn’t available on this view — paste the text below, or enter the numbers by hand.';
+  }
+  function readMsg(t) { $('prioMsg').textContent = t || ''; $('prioMsg').hidden = !t; }
+  function readImage(file) {
+    if (!file || !/^image\//.test(file.type || '')) { readMsg('That isn’t an image. Use a screenshot (PNG or JPG), or paste the text instead.'); return; }
+    if (!Backend.features.readPrioritiesImage) { readMsg('Reading a screenshot isn’t available here. Paste the text instead.'); return; }
+    RD.source = 'screenshot';
+    var ctl = RD.ctl = new AbortController();
+    $('prioBusy').hidden = false; $('prioBusyText').textContent = 'Reading your screenshot…'; readMsg(''); $('prioReview').hidden = true;
+    Backend.ai.readPriorities(file, { signal: ctl.signal, onProgress: function (pct, label) { if (RD.ctl === ctl) $('prioBusyText').textContent = (label || 'Reading your screenshot') + '… ' + pct + '%'; } })
+      .then(function (r) { if (RD.ctl !== ctl) return; showReview(R.matchPriorityItems(r.items), r.note); },
+        function (e) {
+          if (RD.ctl !== ctl) return;
+          var c = e && e.code;
+          if (c === 'cancelled') readMsg('Stopped.');
+          else if (c === 'load_failed') readMsg('The reading tool couldn’t load (offline or blocked). Paste the text from your priority page below, or enter the numbers by hand.');
+          else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'images_unavailable', 'not_available'].indexOf(c) >= 0) readMsg('Reading a screenshot isn’t available for you here. Paste the text instead, or enter the numbers by hand.');
+          else if (c === 'rate_limited') readMsg('Claude is busy or your usage limit was reached. Try again later, or paste the text.');
+          else if (c === 'image_rejected') readMsg('That image couldn’t be read. Try a clearer screenshot.');
+          else readMsg('Something went wrong reading that. Try again, paste the text, or enter the numbers by hand.');
+        })
+      .then(function () { if (RD.ctl === ctl) { RD.ctl = null; $('prioBusy').hidden = true; } });
+  }
+  function readText() {
+    var t = $('prioText').value;
+    if (!t.trim()) { readMsg('Paste the text from your AlbertaRELM priority page first.'); $('prioText').focus(); return; }
+    readMsg(''); RD.source = 'pasted text'; showReview(R.matchPriorityItems(R.parsePriorityText(t)), '');
+  }
+  function showReview(res, note) {
+    var box = clear($('prioReview'));
+    box.hidden = false;
+    RD.review = res.matched.map(function (m) { return { licenceKey: m.licenceKey, printed: m.printed, priority: m.priority, on: m.confidence === 'high' && m.priority != null, confidence: m.confidence, note: m.note }; });
+    if (!res.matched.length) {
+      box.appendChild(h('div', { class: 'empty' }, h('h4', null, note === 'not_a_priority_list' ? 'That doesn’t look like a priority list' : 'No draws recognised'),
+        h('p', null, 'A good screenshot shows the whole draw priority list with readable text — a screen capture, not a photo of the screen at an angle. You can also paste the text below, or enter the numbers by hand in the list.')));
+      if (res.unmatched.length) box.appendChild(h('details', null, h('summary', null, 'Lines we couldn’t match (' + res.unmatched.length + ')'), h('ul', { class: 'small' }, res.unmatched.slice(0, 30).map(function (u) { return h('li', null, u); }))));
+      box.appendChild(h('button', { type: 'button', class: 'btn', id: 'prioDiscard', onclick: discardReview }, 'Close'));
+      return;
+    }
+    box.appendChild(h('h4', { id: 'prioReviewTitle' }, 'Here’s what we read'));
+    box.appendChild(h('p', { class: 'small muted' }, 'Check each number. Ticked lines will be applied; lines marked “check this” start unticked.'));
+    var ul = h('ul', { class: 'list rlist', 'aria-labelledby': 'prioReviewTitle' });
+    function changeText(r) { return R.priorityChanges(R.cleanPriorities(PA.draft), [{ licenceKey: r.licenceKey, priority: r.priority }], function (k) { return R.licenceLabel(D.draws.byKey[k]) || ('draw ' + k); })[0].text; }
+    RD.review.forEach(function (r) {
+      var cid = 'pr-on-' + r.licenceKey, pid = 'pr-p-' + r.licenceKey;
+      var cb = h('input', { type: 'checkbox', id: cid }); cb.checked = r.on;
+      var inp = h('input', { type: 'text', inputmode: 'numeric', id: pid, value: r.priority == null ? '' : String(r.priority), placeholder: 'type it', 'aria-label': 'Priority for ' + (R.licenceLabel(D.draws.byKey[r.licenceKey]) || r.licenceKey) });
+      var ch = h('span', { class: 'small' }, changeText(r));
+      function upd() { var v = inp.value.trim() === '' ? null : R.cleanP(inp.value); r.priority = v; inp.value = v == null ? '' : String(v); ch.textContent = changeText(r); if (v == null) { r.on = false; cb.checked = false; } }
+      inp.addEventListener('change', upd);
+      cb.addEventListener('change', function () { if (cb.checked && r.priority == null) { cb.checked = false; inp.focus(); readMsg('Type the number first, then tick it.'); return; } r.on = cb.checked; });
+      var dn = h('button', { type: 'button', id: pid + '-dn', 'aria-label': 'Lower' }, '−'), up = h('button', { type: 'button', id: pid + '-up', 'aria-label': 'Raise' }, '+');
+      dn.addEventListener('click', function () { inp.value = String(Math.max(0, (r.priority == null ? 1 : r.priority) - 1)); upd(); });
+      up.addEventListener('click', function () { inp.value = String(Math.min(R.PRIORITY_MAX, (r.priority == null ? -1 : r.priority) + 1)); upd(); });
+      ul.appendChild(h('li', { class: 'rrow' + (r.confidence === 'low' ? ' low' : '') },
+        h('label', { for: cid, class: 'pacheck' }, cb, h('span', null, h('b', null, R.licenceLabel(D.draws.byKey[r.licenceKey]) || ('Draw ' + r.licenceKey)), h('span', { class: 'small muted' }, ' read as “' + r.printed + '”'), r.confidence === 'low' ? h('span', { class: 'badge opinion', style: 'margin-left:6px' }, 'check this') : null, r.note ? h('span', { class: 'small muted' }, ' — ' + r.note) : null)),
+        h('div', { class: 'pastep' }, h('div', { class: 'stepper' }, dn, inp, up), ch)));
+    });
+    box.appendChild(ul);
+    if (res.unmatched.length) box.appendChild(h('details', null, h('summary', null, 'Unmatched lines (' + res.unmatched.length + ')'), h('ul', { class: 'small' }, res.unmatched.slice(0, 30).map(function (u) { return h('li', null, u); }))));
+    if (res.rejected.length) box.appendChild(h('p', { class: 'small muted' }, res.rejected.length + ' number' + (res.rejected.length === 1 ? ' was' : 's were') + ' outside 0–' + R.PRIORITY_READ_MAX + ' and ignored.'));
+    box.appendChild(h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn primary', id: 'prioApplyMap', onclick: function () { applyReview(true); } }, 'Apply and show on map'),
+      h('button', { type: 'button', class: 'btn', id: 'prioApply', onclick: function () { applyReview(false); } }, 'Apply without adding layers'),
+      h('button', { type: 'button', class: 'btn ghost', id: 'prioDiscard', onclick: discardReview }, 'Discard')));
+    var f = $('prioApplyMap'); if (f) f.focus();
+  }
+  function discardReview() { RD.review = null; clear($('prioReview')); $('prioReview').hidden = true; readMsg(''); $('prioDrop').focus(); }
+  function applyReview(layers) {
+    var rows = (RD.review || []).filter(function (r) { return r.on && r.priority != null; });
+    if (!rows.length) { readMsg('Nothing is ticked. Tick the lines to apply, or Discard.'); return; }
+    if (!layers) {
+      rows.forEach(function (r) { PA.draft[r.licenceKey] = { want: true, p: r.priority }; });
+      discardReview(); renderPA(); readMsg('Filled ' + rows.length + ' priorit' + (rows.length === 1 ? 'y' : 'ies') + '. Press Save to keep them.');
+      return;
+    }
+    var base = JSON.parse(JSON.stringify(profile())); base.priorities = R.cleanPriorities(PA.draft);
+    if (!base.home && PA.home) base.home = PA.home;
+    var res = R.applyReadPriorities(base, rows, { layers: true });
+    setProfile({ priorities: res.profile.priorities, overlays: res.profile.overlays, ovSet: true, home: res.profile.home }, true);
+    discardReview(); closePA(); S.solo = null; setLayer('overlays'); refreshAll(); selectTab('where');
+    toast('Added ' + res.applied + ' animal' + (res.applied === 1 ? '' : 's') + ' from your ' + RD.source + '.', function () {
+      var r2 = R.restoreSnapshot(profile(), res.snapshot);
+      setProfile({ priorities: r2.priorities, overlays: r2.overlays, ovSet: r2.ovSet }, true); refreshAll();
+      toast('Undone — your priorities and layers are back as they were.');
+    });
+  }
+  function bindRead() {
+    var zone = $('prioDrop');
+    zone.addEventListener('click', function () { $('prio-file').click(); });
+    $('prio-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) readImage(f); this.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.remove('over'); }); });
+    zone.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readImage(f); });
+    document.addEventListener('paste', function (e) {
+      if ($('paSheet').hidden) return;
+      var items = e.clipboardData && e.clipboardData.items ? Array.prototype.slice.call(e.clipboardData.items) : [];
+      var img = items.filter(function (it) { return it.kind === 'file' && /^image\//.test(it.type); })[0];
+      if (img) { e.preventDefault(); readImage(img.getAsFile()); }
+    });
+    $('prioCancel').addEventListener('click', function () { if (RD.ctl) RD.ctl.abort(); });
+    $('prioTextGo').addEventListener('click', readText);
+    readPrivacyLine(); Backend.onChange(readPrivacyLine);
+  }
+
+  /* =====================================================================
+     GUARANTEED ICONS
+     ===================================================================== */
+  function animalIcon(key, size, why, bow) {
+    var L = D.draws.byKey[key], id = (L && R.SPECIES_ICON[L.species]) || null, label = L ? R.licenceLabel(L) : 'Draw ' + key;
+    var wrap = h('span', { class: 'aicon', title: label + (why ? ': ' + why : ''), role: 'img', 'aria-label': label + ' guaranteed' + (why ? ' — ' + why : '') });
+    if (id) { var sv = s('svg', { width: size, height: size, 'aria-hidden': 'true' }); sv.appendChild(s('use', { href: '#' + id })); wrap.appendChild(sv); }
+    else wrap.appendChild(h('span', { class: 'atxt' }, R.licenceTag(L)));
+    if (bow) { var b = s('svg', { width: Math.round(size * 0.6), height: Math.round(size * 0.6), class: 'bow', 'aria-hidden': 'true' }); b.appendChild(s('use', { href: '#an-bow' })); wrap.appendChild(b); }
+    return wrap;
+  }
+  function guaranteedStrip(results, size) {
+    var g = R.guaranteedList(results);
+    if (!g.length) return null;
+    return h('span', { class: 'gstrip' }, h('span', { class: 'glbl' }, 'Guaranteed'), g.map(function (x) { return animalIcon(x.key, size || 18, x.why, x.bow); }),
+      h('span', { class: 'small gnames' }, g.map(function (x) { return R.licenceTag(D.draws.byKey[x.key]) + (x.bow ? ' (bow)' : ''); }).join(', ')));
+  }
+
+  /* =====================================================================
      FAMILY: hunters, hunter cards, groups (organizer tools), group view
      ===================================================================== */
   var F = { canOrganize: Backend.kind === 'local', pending: null };
@@ -4694,6 +5177,7 @@ globalThis.RFH = RFH;
       var limit = eff.limiting.map(function (id) { return hs[id] ? hs[id].nickname : id; }).join(', ');
       var line = h('div', { class: 'ovline' }, h('div', { style: 'min-width:0' }, h('b', null, R.licenceLabel(L)), h('p', { class: 'small', style: 'margin:2px 0 0' },
         eff.p == null ? eff.reason + (eff.missing.length ? ' (' + eff.missing.map(function (id) { return hs[id] ? hs[id].nickname : id; }).join(', ') + ')' : '') : 'Group priority ' + eff.p + ' — limited by ' + limit + '. ' + eff.wanting.length + ' of ' + mem.length + ' want this.')));
+      if (eff.p != null && S.sel) { var gch = R.unitChance(D.draws, k, S.sel, eff.p, D.general); var gg = guaranteedStrip([{ chip: { key: k }, chance: gch }], 18); line.appendChild(h('p', { class: 'small', style: 'margin:2px 0 0' }, 'In WMU ' + S.sel + ': ', gg || R.STATE_LABEL[gch.state] + (gch.odds && !gch.odds.general ? ', est. odds ' + gch.odds.pct + '%' : ''))); }
       if (eff.p != null) {
         var counts = bases.map(function (b) { var d = distFor(b), n = 0; Object.keys(d).forEach(function (w) { if (d[w] <= S.maxKm) { var c = R.unitChance(D.draws, k, w, eff.p, D.general); if (c.state === 'now' || c.state === 'general') n++; } }); return b.label + ': ' + n; });
         line.appendChild(h('p', { class: 'small', style: 'margin:2px 0 0' }, 'Units you could all hunt next year within ' + S.maxKm + ' km — ' + counts.join(' · ')));
@@ -4711,7 +5195,9 @@ globalThis.RFH = RFH;
         bases.forEach(function (b) { var d = distFor(b); Object.keys(d).forEach(function (w) { if (d[w] <= S.maxKm) { var c = R.unitChance(D.draws, k, w, pr.p, D.general); if (c.state === 'now' || c.state === 'general') n++; else if (c.years != null && (best == null || c.years < best)) best = c.years; } }); });
         return R.licenceLabel(L).toLowerCase() + ': ' + (n ? 'next year in ' + n + ' unit' + (n === 1 ? '' : 's') : best != null ? 'about ' + best + ' year' + (best === 1 ? '' : 's') : 'no draw in range');
       });
-      box.appendChild(h('p', { class: 'small' }, avatarNode(m.avatar, 22), ' ', h('b', null, m.nickname + ': '), parts.length ? parts.join('; ') : 'no animals ticked'));
+      var pg = null;
+      if (S.sel) { var pres = R.wantedKeys(m).filter(function (k) { return D.draws.byKey[k] && m.priorities[k].p != null; }).map(function (k) { return { chip: { key: k }, chance: R.unitChance(D.draws, k, S.sel, m.priorities[k].p, D.general) }; }); pg = guaranteedStrip(pres, 18); }
+      box.appendChild(h('p', { class: 'small' }, avatarNode(m.avatar, 22), ' ', h('b', null, m.nickname + ': '), parts.length ? parts.join('; ') : 'no animals ticked', S.sel ? h('span', { style: 'display:block;margin-top:2px' }, 'In WMU ' + S.sel + ': ', pg || h('span', { class: 'muted' }, 'nothing guaranteed')) : null));
     });
     box.appendChild(h('p', { class: 'small muted' }, 'Counts use the switched-on bases (' + bases.map(function (b) { return b.label; }).join(', ') + ') and the ' + S.maxKm + ' km limit. Select a unit to see a member-by-animal table there.'));
   }
@@ -4773,7 +5259,7 @@ globalThis.RFH = RFH;
     // All markup precedes this script, so the welcome gate is decided synchronously: no flash.
     try { mountScenes(); setHowText(); setupTheme(); setupHelp(); bindGate(); startGate(); }
     finally { document.documentElement.classList.add('rfh-ready'); }
-    bindTabs(); bindSetup(); bindAddPlace(); bindMapTools(); bindOverlayEditor(); bindWhere(); bindPA(); bindHousing(); bindAsk(); bindFamily();
+    bindTabs(); bindSetup(); bindAddPlace(); bindMapTools(); bindOverlayEditor(); bindWhere(); bindPA(); bindRead(); bindHousing(); bindAsk(); bindFamily();
     var files = ['geo.json', 'meta.json', 'places.json', 'draws.json', 'harvest.json', 'research.json', 'relm.json', 'ihunter.json', 'sources.json', 'general_seasons.json'];
     var soft = function (f) { return fetchJson(f).then(function (x) { return x; }, function () { return null; }); };
     // sources.json says which optional files exist, so absent datasets are not requested at all
